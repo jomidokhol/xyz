@@ -394,6 +394,7 @@
                         <button class="tab-btn" onclick="switchOrderTab('Received', this)">Received</button>
                         <button class="tab-btn" onclick="switchOrderTab('Packing', this)">Packing</button>
                         <button class="tab-btn" onclick="switchOrderTab('Handover', this)">Handover</button>
+                        <button class="tab-btn" onclick="switchOrderTab('Shipped', this)">Shipped</button>
                         <button class="tab-btn" onclick="switchOrderTab('Delivered', this)">Delivered</button>
                         <button class="tab-btn" onclick="switchOrderTab('Cancelled', this)">Cancelled</button>
                     </div>
@@ -461,15 +462,15 @@
                                 <input type="number" step="0.0001" id="dzPerKmRate" class="form-control" value="0.0022">
                             </div>
                             <div class="form-group">
-                                <label for="dzInsideBase">Inside Dhaka Base (৳)</label>
+                                <label for="dzInsideBase">Metro Core Base (৳)</label>
                                 <input type="number" step="1" id="dzInsideBase" class="form-control" value="60">
                             </div>
                             <div class="form-group">
-                                <label for="dzSubBase">Sub-Dhaka Minimum Base (৳)</label>
+                                <label for="dzSubBase">Sub-Metro Minimum Base (৳)</label>
                                 <input type="number" step="1" id="dzSubBase" class="form-control" value="80">
                             </div>
                             <div class="form-group">
-                                <label for="dzOutsideBase">Default Outside Dhaka Base (৳)</label>
+                                <label for="dzOutsideBase">Standard Zone Base (৳)</label>
                                 <input type="number" step="1" id="dzOutsideBase" class="form-control" value="120">
                             </div>
                         </div>
@@ -688,6 +689,31 @@
                                 <div class="form-group"><label>Site Logo Text (Optional)</label><input type="text" id="logoText" class="form-control" placeholder="e.g. MyBrand"></div>
                             </div>
 
+                            <h4 style="margin: 16px 0 10px; color: var(--primary-color);">SEO, Meta Tags &amp; Favicon</h4>
+                            <div class="form-row">
+                                <div class="form-group"><label>Browser Tab / Meta Title</label><input type="text" id="siteTitle" class="form-control" placeholder="e.g. NUR TECH - Premium Online Store"></div>
+                                <div class="form-group"><label>Meta Keywords (Comma separated)</label><input type="text" id="metaKeywords" class="form-control" placeholder="electronics, gadgets, fashion, bangladesh"></div>
+                            </div>
+                            <div class="form-group"><label>Meta Description (SEO)</label><textarea id="metaDescription" class="form-control" rows="2" placeholder="Describe your store for Google & social sharing..."></textarea></div>
+                            <div class="form-row">
+                                <div class="form-group upload-wrapper">
+                                    <label>Favicon URL (.ico / .png)</label>
+                                    <div style="display:flex; gap:5px;">
+                                        <input type="text" id="faviconUrl" class="form-control" placeholder="https://.../favicon.png" oninput="updatePreview(this)">
+                                        <button type="button" class="btn btn-secondary" style="margin:0; width:auto;" onclick="triggerUpload(this)"><i class="fas fa-upload"></i></button>
+                                    </div>
+                                    <img class="img-preview" src="" style="display:none; max-width: 48px; max-height: 48px; margin-top: 8px; border: 1px solid var(--border-color);">
+                                </div>
+                                <div class="form-group upload-wrapper">
+                                    <label>Social Share / OG Image URL</label>
+                                    <div style="display:flex; gap:5px;">
+                                        <input type="text" id="ogImageUrl" class="form-control" placeholder="https://.../og-banner.jpg" oninput="updatePreview(this)">
+                                        <button type="button" class="btn btn-secondary" style="margin:0; width:auto;" onclick="triggerUpload(this)"><i class="fas fa-upload"></i></button>
+                                    </div>
+                                    <img class="img-preview" src="" style="display:none; max-width: 110px; max-height: 70px; margin-top: 8px; border: 1px solid var(--border-color);">
+                                </div>
+                            </div>
+
                             <h4 style="margin: 16px 0 10px; color: var(--primary-color);">Theme & Appearance</h4>
                             <div class="form-row">
                                 <div class="form-group"><label>Primary Color</label><input type="color" id="themePrimary" class="form-control" value="#3b82f6" required style="height: 40px;"></div>
@@ -839,17 +865,74 @@
 
     <!-- Handover Modal -->
     <div id="handoverModal" class="modal">
-        <div class="modal-content" style="max-width: 480px;">
+        <div class="modal-content" style="max-width: 500px;">
             <button class="close-modal-btn" onclick="cancelHandover()"><i class="fas fa-times"></i></button>
             <h3 style="margin-bottom: 10px;">Delivery Handover Details</h3>
             <form id="handoverForm">
                 <input type="hidden" id="handoverOrderId">
-                <div class="form-group"><label>Agency Name</label><input type="text" id="hoAgencyName" class="form-control" placeholder="e.g. RedX / Pathao"></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Agency Name</label><input type="text" id="hoAgencyName" class="form-control" placeholder="e.g. Steadfast / RedX / Pathao"></div>
+                    <div class="form-group"><label>AWB / Consignment ID</label><input type="text" id="hoAwbNumber" class="form-control" placeholder="e.g. SF-8849201"></div>
+                </div>
                 <div class="form-group"><label>Agency Logo (URL/Text)</label><input type="text" id="hoAgencyLogo" class="form-control"></div>
-                <div class="form-group"><label>Delivery Boy Name</label><input type="text" id="hoBoyName" class="form-control"></div>
-                <div class="form-group"><label>Delivery Boy Mobile</label><input type="text" id="hoBoyMobile" class="form-control"></div>
+                <div class="form-row">
+                    <div class="form-group"><label>Delivery Boy Name</label><input type="text" id="hoBoyName" class="form-control"></div>
+                    <div class="form-group"><label>Delivery Boy Mobile</label><input type="text" id="hoBoyMobile" class="form-control"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Current Hub / Facility</label><input type="text" id="hoHubName" class="form-control" placeholder="e.g. Dhaka Central Sorting Hub"></div>
+                    <div class="form-group"><label>Estimated Delivery</label><input type="text" id="hoEstimatedDelivery" class="form-control" placeholder="e.g. Tomorrow by 6:00 PM"></div>
+                </div>
                 <div class="form-group"><label>Live Tracking Link/Text</label><input type="text" id="hoTrackingLink" class="form-control"></div>
                 <button type="submit" class="btn btn-primary">Save & Update Status</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Detailed Order Tracking Roadmap Update Modal -->
+    <div id="trackingUpdateModal" class="modal">
+        <div class="modal-content" style="max-width: 540px;">
+            <button class="close-modal-btn" onclick="closeModal('trackingUpdateModal')"><i class="fas fa-times"></i></button>
+            <h3 style="margin-bottom: 8px;">Update Order Tracking Roadmap</h3>
+            <p style="font-size: 12px; color: var(--gray-color); margin-bottom: 14px;">Push live courier hub checkpoints, tracking codes, estimated delivery, and roadmap stage updates for customers.</p>
+            <form id="trackingUpdateForm">
+                <input type="hidden" id="trkOrderId">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Order Stage</label>
+                        <select id="trkStatus" class="form-control" required>
+                            <option value="Pending">Pending (Order Placed)</option>
+                            <option value="Received">Received (Confirmed)</option>
+                            <option value="Packing">Packing &amp; QC</option>
+                            <option value="Handover">Handover to Courier</option>
+                            <option value="Shipped">Shipped (In Transit)</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tracking / AWB Code</label>
+                        <input type="text" id="trkCode" class="form-control" placeholder="e.g. TRK-902184">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Courier Hub / Location Checkpoint</label>
+                        <input type="text" id="trkLocation" class="form-control" placeholder="e.g. Chattogram Regional Hub">
+                    </div>
+                    <div class="form-group">
+                        <label>Estimated Delivery Date/Window</label>
+                        <input type="text" id="trkEta" class="form-control" placeholder="e.g. 24-48 Hours / 18 Dec">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Activity Log Note (Shown to Customer)</label>
+                    <textarea id="trkNote" class="form-control" rows="2" placeholder="e.g. Parcel departed central warehouse and en route to destination hub."></textarea>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary">Push Tracking Update</button>
+                    <button type="button" class="btn btn-secondary" style="margin-top:0;" onclick="closeModal('trackingUpdateModal')">Cancel</button>
+                </div>
             </form>
         </div>
     </div>
@@ -987,11 +1070,6 @@
                             <select id="deliveryMaxDays" class="form-control wheel-picker-scroll" size="4" style="height: 95px; text-align: center;"></select>
                         </div>
                     </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group"><label for="prodDeliveryInside">Inside Dhaka Fee (৳)</label><input type="number" id="prodDeliveryInside" class="form-control" placeholder="e.g. 60" required></div>
-                    <div class="form-group"><label for="prodDeliveryOutside">Outside Dhaka Fee (৳)</label><input type="number" id="prodDeliveryOutside" class="form-control" placeholder="e.g. 120" required></div>
                 </div>
 
                 <div class="form-group">
@@ -1552,9 +1630,9 @@
                     <td>${d.division}</td>
                     <td>
                         <select class="status-select" onchange="updateDistrictField('${name.replace(/'/g, "\\'")}', 'zoneType', this.value)">
-                            <option value="inside_dhaka" ${d.zoneType === 'inside_dhaka' ? 'selected' : ''}>Inside Dhaka</option>
-                            <option value="sub_dhaka" ${d.zoneType === 'sub_dhaka' ? 'selected' : ''}>Sub-Dhaka</option>
-                            <option value="outside_dhaka" ${d.zoneType === 'outside_dhaka' ? 'selected' : ''}>Outside Dhaka</option>
+                            <option value="inside_dhaka" ${d.zoneType === 'inside_dhaka' ? 'selected' : ''}>Metro Hub</option>
+                            <option value="sub_dhaka" ${d.zoneType === 'sub_dhaka' ? 'selected' : ''}>Sub-Metro</option>
+                            <option value="outside_dhaka" ${d.zoneType === 'outside_dhaka' ? 'selected' : ''}>Standard Zone</option>
                         </select>
                     </td>
                     <td><input type="number" class="form-control" style="width:85px;" value="${d.distanceKm || 0}" onchange="updateDistrictField('${name.replace(/'/g, "\\'")}', 'distanceKm', this.value)"></td>
@@ -1799,23 +1877,81 @@
             document.getElementById('handoverForm').addEventListener('submit', async function(e) {
                 e.preventDefault(); showLoader();
                 const id = document.getElementById('handoverOrderId').value;
+                const hubName = document.getElementById('hoHubName').value.trim();
+                const awbNumber = document.getElementById('hoAwbNumber').value.trim();
+                const estimatedDelivery = document.getElementById('hoEstimatedDelivery').value.trim();
                 const deliveryInfo = {
                     agencyName: document.getElementById('hoAgencyName').value,
                     agencyLogo: document.getElementById('hoAgencyLogo').value,
                     boyName: document.getElementById('hoBoyName').value,
                     boyMobile: document.getElementById('hoBoyMobile').value,
-                    trackingLink: document.getElementById('hoTrackingLink').value
+                    trackingLink: document.getElementById('hoTrackingLink').value,
+                    hubName,
+                    awbNumber
                 };
                 try {
                     const orderRef = db.collection('orders').doc(id);
                     const docSnap = await orderRef.get();
                     if (!docSnap.exists) return;
                     const order = docSnap.data();
-                    let updateData = { status: 'Handover', deliveryInfo };
-                    updateData['statusTimestamps.Handover'] = new Date().toISOString();
+                    const nowIso = new Date().toISOString();
+                    const history = Array.isArray(order.trackingHistory) ? [...order.trackingHistory] : [];
+                    history.push({
+                        status: 'Handover',
+                        timestamp: nowIso,
+                        location: hubName || deliveryInfo.agencyName || 'Courier Dispatch Center',
+                        note: `Parcel handed over to ${deliveryInfo.agencyName || 'courier partner'}${awbNumber ? ` (AWB: ${awbNumber})` : ''}.`,
+                        updatedBy: 'Admin'
+                    });
+                    let updateData = { status: 'Handover', deliveryInfo, trackingHistory: history };
+                    if (awbNumber) updateData.trackingCode = awbNumber;
+                    if (estimatedDelivery) updateData.estimatedDelivery = estimatedDelivery;
+                    updateData['statusTimestamps.Handover'] = nowIso;
                     if (!order.stockDeducted) { await deductStock(order); updateData.stockDeducted = true; }
                     await orderRef.update(updateData);
                     closeModal('handoverModal');
+                } catch(err) { alert(err.message); } finally { hideLoader(); }
+            });
+
+            document.getElementById('trackingUpdateForm').addEventListener('submit', async function(e) {
+                e.preventDefault(); showLoader();
+                const id = document.getElementById('trkOrderId').value;
+                const status = document.getElementById('trkStatus').value;
+                const trackingCode = document.getElementById('trkCode').value.trim();
+                const location = document.getElementById('trkLocation').value.trim();
+                const estimatedDelivery = document.getElementById('trkEta').value.trim();
+                const note = document.getElementById('trkNote').value.trim();
+                try {
+                    const orderRef = db.collection('orders').doc(id);
+                    const docSnap = await orderRef.get();
+                    if (!docSnap.exists) return;
+                    const order = docSnap.data();
+                    const nowIso = new Date().toISOString();
+                    const history = Array.isArray(order.trackingHistory) ? [...order.trackingHistory] : [];
+                    history.push({
+                        status,
+                        timestamp: nowIso,
+                        location: location || (order.deliveryInfo && order.deliveryInfo.hubName) || order.district || '',
+                        note: note || `Order milestone updated to ${status}.`,
+                        updatedBy: 'Admin'
+                    });
+                    const prevInfo = order.deliveryInfo && typeof order.deliveryInfo === 'object' ? { ...order.deliveryInfo } : {};
+                    if (location) prevInfo.hubName = location;
+                    if (trackingCode) prevInfo.awbNumber = trackingCode;
+                    const updateData = {
+                        status,
+                        trackingHistory: history,
+                        deliveryInfo: prevInfo
+                    };
+                    if (trackingCode) updateData.trackingCode = trackingCode;
+                    if (estimatedDelivery) updateData.estimatedDelivery = estimatedDelivery;
+                    updateData[`statusTimestamps.${status}`] = nowIso;
+                    if (status !== 'Pending' && status !== 'Cancelled' && !order.stockDeducted) {
+                        await deductStock(order);
+                        updateData.stockDeducted = true;
+                    }
+                    await orderRef.update(updateData);
+                    closeModal('trackingUpdateModal');
                 } catch(err) { alert(err.message); } finally { hideLoader(); }
             });
         });
@@ -1901,6 +2037,13 @@
                     document.getElementById('logoUrl').value = d.logoUrl || '';
                     document.getElementById('logoText').value = d.logoText || '';
                     updatePreview(document.getElementById('logoUrl'));
+                    document.getElementById('siteTitle').value = d.siteTitle || '';
+                    document.getElementById('metaKeywords').value = d.metaKeywords || '';
+                    document.getElementById('metaDescription').value = d.metaDescription || '';
+                    document.getElementById('faviconUrl').value = d.faviconUrl || '';
+                    updatePreview(document.getElementById('faviconUrl'));
+                    document.getElementById('ogImageUrl').value = d.ogImageUrl || '';
+                    updatePreview(document.getElementById('ogImageUrl'));
                     if(d.themePrimary) document.getElementById('themePrimary').value = d.themePrimary;
                     if(d.themeSecondary) document.getElementById('themeSecondary').value = d.themeSecondary;
                     if(d.themeTertiary) document.getElementById('themeTertiary').value = d.themeTertiary;
@@ -2001,10 +2144,11 @@
                 const productsHtml = itemsArray.map(i => `<div style="margin-bottom:4px;"><strong>${i.name}</strong> (x${i.qty||1}) [${i.pid||'N/A'}]</div>`).join('') || 'N/A';
                 let paymentHtml = `<strong>${o.payment || 'N/A'}</strong>`;
                 if (o.trxId) paymentHtml += `<br><small>TrxID: ${o.trxId} <i class="fas fa-copy" style="cursor:pointer;" onclick="navigator.clipboard.writeText('${o.trxId}')"></i></small>`;
-                const invBtn = (o.status === 'Received' || o.status === 'Delivered' || o.status === 'Handover') ? `<button class="btn-action btn-success" onclick="copyInvoiceData('${o.id}')" title="Copy Invoice"><i class="fas fa-copy"></i></button>` : '';
+                const invBtn = (o.status === 'Received' || o.status === 'Packing' || o.status === 'Handover' || o.status === 'Shipped' || o.status === 'Delivered') ? `<button class="btn-action btn-success" onclick="copyInvoiceData('${o.id}')" title="Copy Invoice"><i class="fas fa-copy"></i></button>` : '';
+                const trkBtn = `<button class="btn-action btn-edit" onclick="openTrackingModal('${o.id}')" title="Update Tracking Roadmap"><i class="fas fa-route"></i></button>`;
                 const distLine = (o.district || o.upazila) ? `<br><small style="color:var(--gray-color);">${[o.upazila, o.district].filter(Boolean).join(', ')}</small>` : '';
                 ordersTable.insertAdjacentHTML('beforeend', `<tr>
-                    <td><strong>#${o.id.substring(0,8)}</strong></td>
+                    <td><strong>#${o.id.substring(0,8)}</strong>${o.trackingCode ? `<br><small style="color:var(--gray-color);">${o.trackingCode}</small>` : ''}</td>
                     <td>${o.customer}${distLine}</td>
                     <td>${productsHtml}</td>
                     <td><strong>৳${o.amount}</strong></td>
@@ -2015,11 +2159,12 @@
                             <option value="Received" ${o.status === 'Received' ? 'selected' : ''}>Received</option>
                             <option value="Packing" ${o.status === 'Packing' ? 'selected' : ''}>Packing</option>
                             <option value="Handover" ${o.status === 'Handover' ? 'selected' : ''}>Handover</option>
+                            <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped (In Transit)</option>
                             <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
                             <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
                         </select>
                     </td>
-                    <td><div class="action-buttons">${invBtn}<button class="btn-action btn-view" onclick="viewOrderDetails('${o.id}')"><i class="fas fa-eye"></i></button><button class="btn-action btn-delete" onclick="deleteOrder('${o.id}')"><i class="fas fa-trash"></i></button></div></td>
+                    <td><div class="action-buttons">${trkBtn}${invBtn}<button class="btn-action btn-view" onclick="viewOrderDetails('${o.id}')"><i class="fas fa-eye"></i></button><button class="btn-action btn-delete" onclick="deleteOrder('${o.id}')"><i class="fas fa-trash"></i></button></div></td>
                 </tr>`);
             });
         }
@@ -2198,9 +2343,7 @@
                 hasOrderCancellation, orderCancelTimeValue: hasOrderCancellation ? document.getElementById('orderCancelTimeValue').value : null,
                 orderCancelTimeUnit: hasOrderCancellation ? document.getElementById('orderCancelTimeUnit').value : null,
                 deliveryMinDays: parseInt(document.getElementById('deliveryMinDays').value)||1,
-                deliveryMaxDays: parseInt(document.getElementById('deliveryMaxDays').value)||3,
-                deliveryInside: parseFloat(document.getElementById('prodDeliveryInside').value)||0,
-                deliveryOutside: parseFloat(document.getElementById('prodDeliveryOutside').value)||0
+                deliveryMaxDays: parseInt(document.getElementById('deliveryMaxDays').value)||3
             };
             try {
                 if (isEditingProduct && editingProductId) await db.collection('products').doc(editingProductId).update(payload);
@@ -2283,7 +2426,13 @@
                     progressBarColor: document.getElementById('progressBarColor').value, loaderIconUrl: document.getElementById('loaderIconUrl').value,
                     uploadApiKey: document.getElementById('uploadApiKey').value, uploadFolder: document.getElementById('uploadFolder').value,
                     siteName: document.getElementById('siteName').value, domainName: document.getElementById('domainName').value,
-                    logoUrl: document.getElementById('logoUrl').value, heroTitle: document.getElementById('heroTitle').value,
+                    logoUrl: document.getElementById('logoUrl').value,
+                    siteTitle: document.getElementById('siteTitle').value,
+                    metaKeywords: document.getElementById('metaKeywords').value,
+                    metaDescription: document.getElementById('metaDescription').value,
+                    faviconUrl: document.getElementById('faviconUrl').value,
+                    ogImageUrl: document.getElementById('ogImageUrl').value,
+                    heroTitle: document.getElementById('heroTitle').value,
                     heroDesc: $('#heroDesc').summernote('code'), codHandlingFee: parseFloat(document.getElementById('codHandlingFee').value)||0,
                     footerPhone: document.getElementById('footerPhone').value, footerEmail: document.getElementById('footerEmail').value,
                     footerAddress: $('#footerAddress').summernote('code'), footerAbout: $('#footerAbout').summernote('code'),
@@ -2322,7 +2471,6 @@
             document.getElementById('orderCancellationToggle').checked = p.hasOrderCancellation || false; toggleOrderCancellation();
             if(p.hasOrderCancellation) { document.getElementById('orderCancelTimeValue').value = p.orderCancelTimeValue||'1'; document.getElementById('orderCancelTimeUnit').value = p.orderCancelTimeUnit||'Minutes'; }
             document.getElementById('deliveryMinDays').value = p.deliveryMinDays||'1'; document.getElementById('deliveryMaxDays').value = p.deliveryMaxDays||'3';
-            document.getElementById('prodDeliveryInside').value = p.deliveryInside ?? ''; document.getElementById('prodDeliveryOutside').value = p.deliveryOutside ?? '';
             document.getElementById('mediaContainer').innerHTML = ''; (p.images||[]).forEach(i => addMediaField(typeof i==='string'?i:i.url, typeof i==='string'?'image':(i.type||'image')));
             adminSeoKeywords = p.seo_tag ? (typeof p.seo_tag==='string'?p.seo_tag.split(',').map(s=>s.trim()).filter(Boolean):[...p.seo_tag]) : []; renderTags();
             document.getElementById('sizeOnlyContainer').innerHTML = '';
@@ -2365,15 +2513,41 @@
         window.deleteGateway = async id => { if(confirm("Delete Gateway?")) { showLoader(); try{ await db.collection('paymentGateways').doc(id).delete(); } finally{ hideLoader(); } } };
 
         window.cancelHandover = function() { closeModal('handoverModal'); populateOrdersTable(); };
+        window.openTrackingModal = function(id) {
+            const o = adminOrders.find(x => x.id === id);
+            if (!o) return;
+            document.getElementById('trkOrderId').value = o.id;
+            document.getElementById('trkStatus').value = o.status || 'Pending';
+            document.getElementById('trkCode').value = o.trackingCode || (o.deliveryInfo && o.deliveryInfo.awbNumber) || '';
+            document.getElementById('trkLocation').value = (o.deliveryInfo && o.deliveryInfo.hubName) || o.district || '';
+            document.getElementById('trkEta').value = o.estimatedDelivery || '';
+            document.getElementById('trkNote').value = '';
+            openModal('trackingUpdateModal');
+        };
         window.updateOrderStatus = async function(id, newStatus) {
             const ref = db.collection('orders').doc(id), snap = await ref.get(); if (!snap.exists) return;
             const order = snap.data();
-            if (newStatus === 'Delivered' && order.status !== 'Handover' && order.status !== 'Delivered') { alert("Order must go through 'Handover' first."); populateOrdersTable(); return; }
-            if (newStatus === 'Handover') { document.getElementById('handoverOrderId').value = id; document.getElementById('handoverForm').reset(); openModal('handoverModal'); return; }
+            if (newStatus === 'Delivered' && order.status !== 'Handover' && order.status !== 'Shipped' && order.status !== 'Delivered') { alert("Order must go through 'Handover' or 'Shipped' first."); populateOrdersTable(); return; }
+            if (newStatus === 'Handover') {
+                document.getElementById('handoverOrderId').value = id;
+                document.getElementById('handoverForm').reset();
+                document.getElementById('hoHubName').value = order.district ? `${order.district} Dispatch Hub` : '';
+                openModal('handoverModal');
+                return;
+            }
             showLoader();
             try {
-                let u = { status: newStatus }; u[`statusTimestamps.${newStatus}`] = new Date().toISOString();
-                if (newStatus !== 'Pending' && !order.stockDeducted) { await deductStock(order); u.stockDeducted = true; }
+                const nowIso = new Date().toISOString();
+                const history = Array.isArray(order.trackingHistory) ? [...order.trackingHistory] : [];
+                history.push({
+                    status: newStatus,
+                    timestamp: nowIso,
+                    location: (order.deliveryInfo && order.deliveryInfo.hubName) || order.district || '',
+                    note: `Order status changed to ${newStatus}.`,
+                    updatedBy: 'Admin'
+                });
+                let u = { status: newStatus, trackingHistory: history }; u[`statusTimestamps.${newStatus}`] = nowIso;
+                if (newStatus !== 'Pending' && newStatus !== 'Cancelled' && !order.stockDeducted) { await deductStock(order); u.stockDeducted = true; }
                 await ref.update(u);
             } catch(e) { alert(e.message); } finally { hideLoader(); }
         };
