@@ -212,7 +212,7 @@
         .wheel-picker-scroll::-webkit-scrollbar { display: none; }
         .wheel-picker-scroll { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</head>
 <body>
     <script>
         const cachedThemePrimary = localStorage.getItem('adminThemePrimary');
@@ -679,9 +679,9 @@
                             </div>
                             <div class="form-row">
                                 <div class="form-group upload-wrapper">
-                                    <label>Site Logo URL</label>
+                                    <label>Site Logo URL (PNG / JPG / SVG)</label>
                                     <div style="display:flex; gap:5px;">
-                                        <input type="text" id="logoUrl" class="form-control" oninput="updatePreview(this)">
+                                        <input type="text" id="logoUrl" class="form-control" placeholder="https://.../logo.svg or paste <svg>...</svg>" oninput="updatePreview(this)">
                                         <button type="button" class="btn btn-secondary" style="margin:0; width:auto;" onclick="triggerUpload(this)"><i class="fas fa-upload"></i></button>
                                     </div>
                                     <img class="img-preview" src="" style="display:none; max-width: 90px; max-height: 90px; margin-top: 8px; border: 1px solid var(--border-color);">
@@ -697,9 +697,9 @@
                             <div class="form-group"><label>Meta Description (SEO)</label><textarea id="metaDescription" class="form-control" rows="2" placeholder="Describe your store for Google & social sharing..."></textarea></div>
                             <div class="form-row">
                                 <div class="form-group upload-wrapper">
-                                    <label>Favicon URL (.ico / .png)</label>
+                                    <label>Favicon URL (.ico / .png / .svg)</label>
                                     <div style="display:flex; gap:5px;">
-                                        <input type="text" id="faviconUrl" class="form-control" placeholder="https://.../favicon.png" oninput="updatePreview(this)">
+                                        <input type="text" id="faviconUrl" class="form-control" placeholder="https://.../favicon.svg or upload .svg/.png" oninput="updatePreview(this)">
                                         <button type="button" class="btn btn-secondary" style="margin:0; width:auto;" onclick="triggerUpload(this)"><i class="fas fa-upload"></i></button>
                                     </div>
                                     <img class="img-preview" src="" style="display:none; max-width: 48px; max-height: 48px; margin-top: 8px; border: 1px solid var(--border-color);">
@@ -897,9 +897,20 @@
             <p style="font-size: 12px; color: var(--gray-color); margin-bottom: 14px;">Push live courier hub checkpoints, tracking codes, estimated delivery, and roadmap stage updates for customers.</p>
             <form id="trackingUpdateForm">
                 <input type="hidden" id="trkOrderId">
+                <div style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0; font-size:13px; font-weight:600; color:#0f172a;">
+                        <input type="checkbox" id="trkIsCustom" onchange="toggleCustomStatusInput()">
+                        <span>Add Custom Intermediate Status (মাঝামাঝি অতিরিক্ত স্টেটাস এড করুন)</span>
+                    </label>
+                    <small style="display:block; margin-top:4px; color:#64748b; font-size:11px;">Checked থাকলে অর্ডারের মূল স্টেটাস ঠিক রেখে মাঝখানে নতুন কাস্টম স্টেটাস (যেমন: Customs Cleared, Bogura Hub Arrived) যুক্ত হবে।</small>
+                </div>
+                <div id="trkCustomTitleGroup" class="form-group hidden">
+                    <label>Custom Status Title</label>
+                    <input type="text" id="trkCustomTitle" class="form-control" placeholder="e.g. Reached Dhaka Sorting Hub / Quality Verified">
+                </div>
                 <div class="form-row">
-                    <div class="form-group">
-                        <label>Order Stage</label>
+                    <div class="form-group" id="trkMainStatusGroup">
+                        <label>Main Order Stage</label>
                         <select id="trkStatus" class="form-control" required>
                             <option value="Pending">Pending (Order Placed)</option>
                             <option value="Received">Received (Confirmed)</option>
@@ -926,7 +937,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Activity Log Note (Shown to Customer)</label>
+                    <label>Status Note (Shown to Customer)</label>
                     <textarea id="trkNote" class="form-control" rows="2" placeholder="e.g. Parcel departed central warehouse and en route to destination hub."></textarea>
                 </div>
                 <div style="display: flex; gap: 10px;">
@@ -1270,8 +1281,24 @@
             if(!container) return;
             const previewImg = container.querySelector('.img-preview');
             if(previewImg) {
-                if(input.value.trim() !== '') { previewImg.src = input.value; previewImg.style.display = 'block'; }
-                else { previewImg.src = ''; previewImg.style.display = 'none'; }
+                let val = (input.value || '').trim();
+                if(val !== '') {
+                    const lower = val.toLowerCase();
+                    const sIdx = lower.indexOf('<svg');
+                    const eIdx = lower.lastIndexOf('</svg>');
+                    if(sIdx !== -1 && eIdx > sIdx) {
+                        let svgMarkup = val.slice(sIdx, eIdx + 6).trim();
+                        if(!/\bxmlns\s*=/i.test(svgMarkup)) {
+                            svgMarkup = svgMarkup.replace(/^<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+                        }
+                        val = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+                    }
+                    previewImg.src = val;
+                    previewImg.style.display = 'block';
+                } else {
+                    previewImg.src = '';
+                    previewImg.style.display = 'none';
+                }
             }
         };
 
@@ -1913,10 +1940,18 @@
                 } catch(err) { alert(err.message); } finally { hideLoader(); }
             });
 
+            window.toggleCustomStatusInput = function() {
+                const checked = document.getElementById('trkIsCustom').checked;
+                document.getElementById('trkCustomTitleGroup').classList.toggle('hidden', !checked);
+                document.getElementById('trkCustomTitle').required = checked;
+            };
+
             document.getElementById('trackingUpdateForm').addEventListener('submit', async function(e) {
                 e.preventDefault(); showLoader();
                 const id = document.getElementById('trkOrderId').value;
-                const status = document.getElementById('trkStatus').value;
+                const isCustom = document.getElementById('trkIsCustom').checked;
+                const customTitle = document.getElementById('trkCustomTitle').value.trim();
+                const mainStatus = document.getElementById('trkStatus').value;
                 const trackingCode = document.getElementById('trkCode').value.trim();
                 const location = document.getElementById('trkLocation').value.trim();
                 const estimatedDelivery = document.getElementById('trkEta').value.trim();
@@ -1928,28 +1963,42 @@
                     const order = docSnap.data();
                     const nowIso = new Date().toISOString();
                     const history = Array.isArray(order.trackingHistory) ? [...order.trackingHistory] : [];
-                    history.push({
-                        status,
-                        timestamp: nowIso,
-                        location: location || (order.deliveryInfo && order.deliveryInfo.hubName) || order.district || '',
-                        note: note || `Order milestone updated to ${status}.`,
-                        updatedBy: 'Admin'
-                    });
+                    if (isCustom && customTitle) {
+                        history.push({
+                            status: order.status || mainStatus || 'Shipped',
+                            title: customTitle,
+                            isCustomStatus: true,
+                            timestamp: nowIso,
+                            location: location || (order.deliveryInfo && order.deliveryInfo.hubName) || order.district || '',
+                            note: note || `Checkpoint update: ${customTitle}`,
+                            updatedBy: 'Admin'
+                        });
+                    } else {
+                        history.push({
+                            status: mainStatus,
+                            timestamp: nowIso,
+                            location: location || (order.deliveryInfo && order.deliveryInfo.hubName) || order.district || '',
+                            note: note || `Order milestone updated to ${mainStatus}.`,
+                            updatedBy: 'Admin'
+                        });
+                    }
                     const prevInfo = order.deliveryInfo && typeof order.deliveryInfo === 'object' ? { ...order.deliveryInfo } : {};
                     if (location) prevInfo.hubName = location;
                     if (trackingCode) prevInfo.awbNumber = trackingCode;
                     const updateData = {
-                        status,
                         trackingHistory: history,
                         deliveryInfo: prevInfo
                     };
+                    if (!isCustom) {
+                        updateData.status = mainStatus;
+                        updateData[`statusTimestamps.${mainStatus}`] = nowIso;
+                        if (mainStatus !== 'Pending' && mainStatus !== 'Cancelled' && !order.stockDeducted) {
+                            await deductStock(order);
+                            updateData.stockDeducted = true;
+                        }
+                    }
                     if (trackingCode) updateData.trackingCode = trackingCode;
                     if (estimatedDelivery) updateData.estimatedDelivery = estimatedDelivery;
-                    updateData[`statusTimestamps.${status}`] = nowIso;
-                    if (status !== 'Pending' && status !== 'Cancelled' && !order.stockDeducted) {
-                        await deductStock(order);
-                        updateData.stockDeducted = true;
-                    }
                     await orderRef.update(updateData);
                     closeModal('trackingUpdateModal');
                 } catch(err) { alert(err.message); } finally { hideLoader(); }
@@ -2517,6 +2566,9 @@
             const o = adminOrders.find(x => x.id === id);
             if (!o) return;
             document.getElementById('trkOrderId').value = o.id;
+            document.getElementById('trkIsCustom').checked = false;
+            document.getElementById('trkCustomTitle').value = '';
+            toggleCustomStatusInput();
             document.getElementById('trkStatus').value = o.status || 'Pending';
             document.getElementById('trkCode').value = o.trackingCode || (o.deliveryInfo && o.deliveryInfo.awbNumber) || '';
             document.getElementById('trkLocation').value = (o.deliveryInfo && o.deliveryInfo.hubName) || o.district || '';
@@ -2636,16 +2688,33 @@
         window.printInvoice = () => window.print();
         window.downloadInvoice = () => { showLoader(); html2pdf().set({ margin:[0.5,0.5,0.5,0.5], filename:'Invoice_Order.pdf', image:{type:'jpeg',quality:0.98}, html2canvas:{scale:2}, jsPDF:{unit:'in',format:'a4'} }).from(document.getElementById('invoicePrintArea')).save().then(()=>hideLoader()); };
 
-        // ImgBB Upload
+        // ImgBB & Native SVG Upload
         let currentUploadTarget = null;
         const hiddenFileInput = document.createElement('input');
-        hiddenFileInput.type = 'file'; hiddenFileInput.accept = 'image/*,video/*'; hiddenFileInput.style.display = 'none';
+        hiddenFileInput.type = 'file'; hiddenFileInput.accept = 'image/*,.svg,image/svg+xml,video/*'; hiddenFileInput.style.display = 'none';
         document.body.appendChild(hiddenFileInput);
         window.triggerUpload = btn => { currentUploadTarget = btn.parentElement.querySelector('input[type="text"]'); hiddenFileInput.click(); };
         hiddenFileInput.addEventListener('change', async function(e) {
             const file = e.target.files[0]; if (!file || !currentUploadTarget) return;
             showLoader();
             try {
+                // Directly embed .svg files as clean UTF-8 Data URI (works offline & avoids ImgBB rejection of SVGs)
+                if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) {
+                    const rawText = await file.text();
+                    const lower = rawText.toLowerCase();
+                    const sIdx = lower.indexOf('<svg');
+                    const eIdx = lower.lastIndexOf('</svg>');
+                    if (sIdx === -1 || eIdx <= sIdx) {
+                        return alert('Invalid SVG file.');
+                    }
+                    let svgMarkup = rawText.slice(sIdx, eIdx + 6).trim();
+                    if (!/\bxmlns\s*=/i.test(svgMarkup)) {
+                        svgMarkup = svgMarkup.replace(/^<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+                    }
+                    currentUploadTarget.value = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+                    updatePreview(currentUploadTarget);
+                    return;
+                }
                 const docSnap = await db.collection('settings').doc('general').get();
                 const apiKey = docSnap.exists ? (docSnap.data().uploadApiKey || '') : '';
                 if (!apiKey) return alert('Add Upload API Key in General Settings.');
