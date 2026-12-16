@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 194" width="470" height="194" role="img" aria-label="NUR TECH Animated Loading Logo">
+  <defs>
+    <!-- শাইন ইফেক্টের গ্রেডিয়েন্ট -->
+    <linearGradient id="nurSheenGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- শাইন ইফেক্টের জন্য NUR ও TECH ক্লিপ-পাথ -->
+    <clipPath id="nur-tech-clip">
+      <!-- N -->
+      <path d="M 38,116 L 38,68 Q 38,58 48,58 L 54,58 L 102,100 L 102,58 L 118,58 L 118,106 Q 118,116 108,116 L 102,116 L 54,74 L 54,116 Z" />
+      <!-- U -->
+      <path d="M 128,58 L 146,58 L 146,90 C 146,100 151,105 157,106 L 157,116 C 140,115 128,107 128,92 Z" />
+      <path d="M 190,58 L 208,58 L 208,92 C 208,107 196,115 179,116 L 179,106 C 185,105 190,100 190,90 Z" />
+      <!-- R -->
+      <path d="M 216,71 L 227,58 L 274,58 C 295,58 302,68 302,77 C 302,86 294,93 282,95 L 302,116 L 284,116 L 265,96 L 234,96 L 234,116 L 216,116 L 216,84 L 272,84 C 280,84 285,81 285,77.5 C 285,73.5 280,71 272,71 Z" />
+      <!-- T E C H -->
+      <path d="M 222.5,123 L 260,123 L 258.5,132 L 244.5,132 L 239.5,163 L 229,163 L 234,132 L 221,132 Z" />
+      <path d="M 267,123 L 304,123 L 302.5,131.5 L 276.5,131.5 L 275,139 L 298,139 L 296.5,147 L 273.8,147 L 272.2,154.5 L 299.5,154.5 L 298,163 L 260.5,163 Z" />
+      <path d="M 353,135 L 343,137 C 342.2,133 339.2,131 334.5,131 C 327.5,131 322,136.5 320.5,143.5 C 319,150.5 322.5,155 329.5,155 C 334.5,155 338.2,152.8 340.5,149 L 350,152 C 346,159.5 338,163.8 328,163.8 C 314.5,163.8 307.5,155 309.8,143 C 312,131 322,122.2 335.8,122.2 C 345.5,122.2 351.8,127 353,135 Z" />
+      <path d="M 362,123 L 372.5,123 L 369.8,138.5 L 387.5,138.5 L 390.2,123 L 400.7,123 L 394,163 L 383.5,163 L 386.2,147 L 368.5,147 L 365.8,163 L 355.3,163 Z" />
+    </clipPath>
+
+    <!-- ওপরের ও নিচের আর্ক সুইপ রিভিল ক্লিপ-পাথ -->
+    <clipPath id="top-arch-reveal">
+      <rect x="148" y="0" width="310" height="125">
+        <animate attributeName="width" values="0;0;310;310;0" keyTimes="0;0.14;0.42;0.88;1" dur="5s" repeatCount="indefinite" />
+      </rect>
+    </clipPath>
+
+    <clipPath id="bottom-arc-reveal">
+      <rect x="20" y="108" width="435" height="86">
+        <animate attributeName="x" values="455;455;20;20;455" keyTimes="0;0.20;0.48;0.88;1" dur="5s" repeatCount="indefinite" />
+      </rect>
+    </clipPath>
+
+    <!-- অরবিটিং লাইট বিন্দুর পথ -->
+    <path id="top-orbit-track" d="M 165,53 C 202,16 250,11 294,13 C 362,16 410,50 446,114" />
+    <path id="bot-orbit-track" d="M 432,118 C 454,158 340,180 236,180 C 130,180 18,158 64,116" />
+
+    <style>
+      .nur-black {
+        fill: #000000; /* ডার্ক মোডের জন্য #FFFFFF করতে পারেন */
+      }
+      .tech-blue {
+        fill: #1673B2;
+      }
+      .arc-bronze {
+        fill: #9C703B;
+      }
+
+      /* ১. NUR অক্ষরগুলোর আগমন */
+      .anim-N { animation: slideInN 5s cubic-bezier(0.22, 1, 0.36, 1) infinite; opacity: 0; }
+      .anim-U { animation: slideInU 5s cubic-bezier(0.22, 1, 0.36, 1) infinite; opacity: 0; }
+      .anim-R { animation: slideInR 5s cubic-bezier(0.22, 1, 0.36, 1) infinite; opacity: 0; }
+
+      @keyframes slideInN { 0%, 2% { transform: translateY(14px); opacity: 0; } 14%, 86% { transform: translateY(0); opacity: 1; } 96%, 100% { opacity: 0; } }
+      @keyframes slideInU { 0%, 6% { transform: translateY(14px); opacity: 0; } 18%, 86% { transform: translateY(0); opacity: 1; } 96%, 100% { opacity: 0; } }
+      @keyframes slideInR { 0%,10% { transform: translateY(14px); opacity: 0; } 22%, 86% { transform: translateY(0); opacity: 1; } 96%, 100% { opacity: 0; } }
+
+      /* ২. মিনার ওঠা ও রশ্মির শুধু মৃদু পালস (কোনো transform ছাড়াই, যাতে কর্ণার থেকে না আসে) */
+      .anim-minaret {
+        animation: riseMinaret 5s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+        opacity: 0;
+      }
+      @keyframes riseMinaret {
+        0%, 10% { transform: translateY(16px); opacity: 0; }
+        24%, 86% { transform: translateY(0); opacity: 1; }
+        96%, 100% { opacity: 0; }
+      }
+
+      .anim-rays {
+        animation: pulseRaysOnly 5s ease-in-out infinite;
+        opacity: 0;
+      }
+      @keyframes pulseRaysOnly {
+        0%, 18% { opacity: 0; }
+        28% { opacity: 1; }
+        42% { opacity: 0.55; }
+        56% { opacity: 1; }
+        70% { opacity: 0.6; }
+        84% { opacity: 1; }
+        96%, 100% { opacity: 0; }
+      }
+
+      /* ৩. TECH অক্ষরগুলোর আগমন */
+      .anim-T { animation: slideTech1 5s cubic-bezier(0.22, 1, 0.36, 1) infinite; opacity: 0; }
+      .anim-E { animation: slideTech2 5s cubic-bezier(0.22, 1, 0.36, 1) infinite; opacity: 0; }
+      .anim-C { animation: slideTech3 5s cubic-bezier(0.22, 1, 0.36, 1) infinite; opacity: 0; }
+      .anim-H { animation: slideTech4 5s cubic-bezier(0.22, 1, 0.36, 1) infinite; opacity: 0; }
+
+      @keyframes slideTech1 { 0%, 18% { transform: translateX(-16px); opacity: 0; } 30%, 86% { transform: translateX(0); opacity: 1; } 96%, 100% { opacity: 0; } }
+      @keyframes slideTech2 { 0%, 21% { transform: translateX(-16px); opacity: 0; } 33%, 86% { transform: translateX(0); opacity: 1; } 96%, 100% { opacity: 0; } }
+      @keyframes slideTech3 { 0%, 24% { transform: translateX(-16px); opacity: 0; } 36%, 86% { transform: translateX(0); opacity: 1; } 96%, 100% { opacity: 0; } }
+      @keyframes slideTech4 { 0%, 27% { transform: translateX(-16px); opacity: 0; } 39%, 86% { transform: translateX(0); opacity: 1; } 96%, 100% { opacity: 0; } }
+
+      /* ৪. শেষের গ্লসি শাইন সুইপ */
+      .logo-sheen {
+        animation: sheenSweep 5s ease-in-out infinite;
+        opacity: 0;
+      }
+      @keyframes sheenSweep {
+        0%, 44% { transform: translateX(20px); opacity: 0; }
+        54% { opacity: 1; }
+        70%, 100% { transform: translateX(420px); opacity: 0; }
+      }
+    </style>
+  </defs>
+
+  <!-- ==================== ১. ওপরের নীল আর্ক (Top Blue Crescent) ==================== -->
+  <g clip-path="url(#top-arch-reveal)">
+    <path class="tech-blue" d="
+      M 152,55
+      C 185,12 245,4 295,6
+      C 365,10 415,48 446,114
+      C 408,54 358,23 292,20
+      C 242,18 198,28 180,55 Z" />
+  </g>
+
+  <!-- ==================== ২. নিচের ব্রোঞ্জ-গোল্ডেন উপবৃত্ত আর্ক ==================== -->
+  <g clip-path="url(#bottom-arc-reveal)">
+    <path class="arc-bronze" d="
+      M 64,116
+      C 2,155 122,186 236,186
+      C 350,186 474,155 432,118
+      C 458,154 342,179 236,179
+      C 130,179 18,154 64,116 Z" />
+  </g>
+
+  <!-- অরবিট বরাবর চলমান লোডিং এনার্জি ডট -->
+  <circle r="3.2" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1" opacity="0">
+    <animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.38;0.84;1" calcMode="linear">
+      <mpath href="#top-orbit-track" />
+    </animateMotion>
+    <animate attributeName="opacity" values="0;0;0.95;0.95;0" keyTimes="0;0.37;0.42;0.80;0.86" dur="5s" repeatCount="indefinite" />
+  </circle>
+
+  <circle r="3" fill="#D97706" stroke="#FFFFFF" stroke-width="1" opacity="0">
+    <animateMotion dur="5s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.44;0.88;1" calcMode="linear">
+      <mpath href="#bot-orbit-track" />
+    </animateMotion>
+    <animate attributeName="opacity" values="0;0;0.9;0.9;0" keyTimes="0;0.43;0.48;0.84;0.90" dur="5s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- ==================== ৩. "NUR" লেখা (কালো) ==================== -->
+  <g class="nur-black">
+    <!-- N -->
+    <path class="anim-N" d="M 38,116 L 38,68 Q 38,58 48,58 L 54,58 L 102,100 L 102,58 L 118,58 L 118,106 Q 118,116 108,116 L 102,116 L 54,74 L 54,116 Z" />
+    <!-- U (মিনার বসার জন্য মাঝখানে ফাঁকা) -->
+    <g class="anim-U">
+      <path d="M 128,58 L 146,58 L 146,90 C 146,100 151,105 157,106 L 157,116 C 140,115 128,107 128,92 Z" />
+      <path d="M 190,58 L 208,58 L 208,92 C 208,107 196,115 179,116 L 179,106 C 185,105 190,100 190,90 Z" />
+    </g>
+    <!-- R (আধুনিক স্টেনসিল কাট) -->
+    <path class="anim-R" d="M 216,71 L 227,58 L 274,58 C 295,58 302,68 302,77 C 302,86 294,93 282,95 L 302,116 L 284,116 L 265,96 L 234,96 L 234,116 L 216,116 L 216,84 L 272,84 C 280,84 285,81 285,77.5 C 285,73.5 280,71 272,71 Z" />
+  </g>
+
+  <!-- ==================== ৪. U-এর ভেতরের নীল মিনার ও রশ্মি (একদম সঠিক পজিশনে লক করা) ==================== -->
+  <g id="minaret-and-rays" class="anim-minaret">
+    <!-- সূর্যরশ্মি / নূর (১১টি রশ্মি - ঠিক মিনারের গম্বুজের ওপরেই থাকবে) -->
+    <g transform="translate(168, 70)">
+      <g class="anim-rays" fill="#1673B2">
+        <polygon points="-1,-9 1,-9 0,-21" transform="rotate(-75)" />
+        <polygon points="-1,-9 1,-9 0,-21" transform="rotate(-60)" />
+        <polygon points="-1,-9 1,-9 0,-21" transform="rotate(-45)" />
+        <polygon points="-1,-9 1,-9 0,-21" transform="rotate(-30)" />
+        <polygon points="-1,-9 1,-9 0,-21" transform="rotate(-15)" />
+        <polygon points="-1,-9 1,-9 0,-21" transform="rotate(0)" />
+        <polygon points="-1,-9 1,-9 0,-21" transform="rotate(15)" />
+        <polygon points="-1,-9 1,-9 0,-21" transform="rotate(30)" />
+        <polygon points="-1,-9 1,-9 0,-21" transform="rotate(45)" />
+        <polygon points="-1,-9 1,-9 0,-21" transform="rotate(60)" />
+        <polygon points="-1,-9 1,-9 0,-21" transform="rotate(75)" />
+      </g>
+    </g>
+
+    <!-- নীল মিনার টাওয়ার -->
+    <line x1="168" y1="59" x2="168" y2="63" stroke="#1673B2" stroke-width="1.3" stroke-linecap="round" />
+    <path class="tech-blue" d="M 161.5,73 C 161,67.5 164.5,64.5 168,62 C 171.5,64.5 175,67.5 174.5,73 Z" />
+    <rect class="tech-blue" x="163" y="73" width="10" height="4.5" />
+    <rect class="tech-blue" x="159.5" y="77.5" width="17" height="3" rx="1" />
+    <rect class="tech-blue" x="161.5" y="80.5" width="13" height="10.5" />
+    <rect x="167" y="83" width="2" height="5.5" rx="1" fill="#FFFFFF" />
+    <rect class="tech-blue" x="158.5" y="91" width="19" height="3" rx="1" />
+    <path class="tech-blue" fill-rule="evenodd" d="
+      M 160,94 L 176,94 L 176,116 L 160,116 Z
+      M 165.5,116 L 170.5,116 L 170.5,105.5 A 2.5,2.5 0 0,0 165.5,105.5 Z" />
+  </g>
+
+  <!-- ==================== ৫. "TECH" লেখা (নীল ইটালিক) ==================== -->
+  <g class="tech-blue">
+    <path class="anim-T" d="M 222.5,123 L 260,123 L 258.5,132 L 244.5,132 L 239.5,163 L 229,163 L 234,132 L 221,132 Z" />
+    <path class="anim-E" d="M 267,123 L 304,123 L 302.5,131.5 L 276.5,131.5 L 275,139 L 298,139 L 296.5,147 L 273.8,147 L 272.2,154.5 L 299.5,154.5 L 298,163 L 260.5,163 Z" />
+    <path class="anim-C" d="M 353,135 L 343,137 C 342.2,133 339.2,131 334.5,131 C 327.5,131 322,136.5 320.5,143.5 C 319,150.5 322.5,155 329.5,155 C 334.5,155 338.2,152.8 340.5,149 L 350,152 C 346,159.5 338,163.8 328,163.8 C 314.5,163.8 307.5,155 309.8,143 C 312,131 322,122.2 335.8,122.2 C 345.5,122.2 351.8,127 353,135 Z" />
+    <path class="anim-H" d="M 362,123 L 372.5,123 L 369.8,138.5 L 387.5,138.5 L 390.2,123 L 400.7,123 L 394,163 L 383.5,163 L 386.2,147 L 368.5,147 L 365.8,163 L 355.3,163 Z" />
+  </g>
+
+  <!-- ==================== ৬. NUR TECH-এর ওপর গ্লসি শাইন ==================== -->
+  <g clip-path="url(#nur-tech-clip)">
+    <polygon class="logo-sheen" points="-35,170 -5,170 35,50 5,50" fill="url(#nurSheenGrad)" opacity="0" />
+  </g>
+</svg>
