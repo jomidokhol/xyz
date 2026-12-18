@@ -212,7 +212,7 @@
         .wheel-picker-scroll::-webkit-scrollbar { display: none; }
         .wheel-picker-scroll { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
     <script>
         const cachedThemePrimary = localStorage.getItem('adminThemePrimary');
@@ -275,7 +275,9 @@
                 <li><a href="#" class="menu-item" data-page="customers"><i class="fas fa-users"></i> Customers</a></li>
 
                 <li class="menu-header">Promotions</li>
-                <li><a href="#" class="menu-item" data-page="offers"><i class="fas fa-tags"></i> Offers</a></li>
+                <li><a href="#" class="menu-item" data-page="offers"><i class="fas fa-tags"></i> Offers &amp; Choice</a></li>
+                <li><a href="#" class="menu-item" data-page="vouchers"><i class="fas fa-ticket-alt"></i> Vouchers</a></li>
+                <li><a href="#" class="menu-item" data-page="rewards"><i class="fas fa-coins"></i> Coins &amp; Rewards</a></li>
                 <li><a href="#" class="menu-item" data-page="popup"><i class="fas fa-bullhorn"></i> Pop Ups</a></li>
 
                 <li class="menu-header">Security</li>
@@ -594,16 +596,66 @@
                     </div>
                 </div>
 
-                <!-- Offers Page -->
+                <!-- Offers & Choice Bundles Page -->
                 <div id="offersPage" class="page-content hidden">
                     <div class="table-header">
-                        <h3 class="table-title">Promotional Offers</h3>
+                        <h3 class="table-title">Offers, Choice Bundles &amp; Campaigns</h3>
                         <button class="btn-add" id="createOfferBtn"><i class="fas fa-plus"></i> Create Offer</button>
                     </div>
                     <div class="table-container">
                         <table>
-                            <thead><tr><th>Offer Name</th><th>Discount</th><th>Applicable To</th><th>Expiry Date</th><th>Status</th><th>Actions</th></tr></thead>
+                            <thead><tr><th>Title / Badge</th><th>Type &amp; Rules</th><th>Scope &amp; Products</th><th>Validity Window</th><th>Status</th><th>Actions</th></tr></thead>
                             <tbody id="offersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Vouchers Page -->
+                <div id="vouchersPage" class="page-content hidden">
+                    <div class="table-header">
+                        <h3 class="table-title">Vouchers &amp; Promo Codes</h3>
+                        <button class="btn-add" id="createVoucherBtn"><i class="fas fa-plus"></i> Create Voucher</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Code &amp; Title</th><th>Scope &amp; Benefit</th><th>Target (Dept/Cat/Pay/Offer)</th><th>Customer &amp; Validity</th><th>Usage</th><th>Actions</th></tr></thead>
+                            <tbody id="vouchersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Coins, Referral & Reward Events Page -->
+                <div id="rewardsPage" class="page-content hidden">
+                    <div class="form-section">
+                        <h3 class="table-title" style="margin-bottom: 14px;">Coins, Daily Login &amp; Referral Settings</h3>
+                        <form id="rewardsSettingsForm">
+                            <div style="margin-bottom: 14px; background: var(--light-gray); padding: 10px; border: 1px solid var(--border-color);">
+                                <label class="switch"><input type="checkbox" id="rwCoinsEnabled" checked><span class="slider"></span></label>
+                                <strong>Enable Storefront Reward Coins System</strong>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label>1 Coin Value (৳ BDT)</label><input type="number" step="0.1" id="rwCoinValueBdt" class="form-control" value="1" required></div>
+                                <div class="form-group"><label>Max Redeemable (% of Order)</label><input type="number" id="rwMaxRedeemPercent" class="form-control" value="50" min="1" max="100" required></div>
+                                <div class="form-group"><label>Default Product Coin Reward</label><input type="number" id="rwDefaultProductCoins" class="form-control" value="0" min="0"></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label>Daily Check-In Coins</label><input type="number" id="rwDailyLoginCoins" class="form-control" value="5" min="0"></div>
+                                <div class="form-group"><label>7-Day Streak Bonus Coins</label><input type="number" id="rwStreakBonusCoins" class="form-control" value="20" min="0"></div>
+                                <div class="form-group"><label>Referrer Invite Bonus (Coins)</label><input type="number" id="rwReferrerCoins" class="form-control" value="50" min="0"></div>
+                                <div class="form-group"><label>New User Signup Referral Bonus</label><input type="number" id="rwRefereeCoins" class="form-control" value="25" min="0"></div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width:auto;"><i class="fas fa-save"></i> Save Rewards Settings</button>
+                        </form>
+                    </div>
+
+                    <div class="table-header">
+                        <h3 class="table-title">Special Coin Reward Events (Product Purchases &amp; Bonuses)</h3>
+                        <button class="btn-add" id="createRewardEventBtn"><i class="fas fa-plus"></i> Add Reward Event</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Event Title</th><th>Type</th><th>Bonus Coins</th><th>Target Product</th><th>Validity</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="rewardEventsTable"></tbody>
                         </table>
                     </div>
                 </div>
@@ -1007,6 +1059,8 @@
                     <div class="form-group"><label for="productStock">Stock Quantity</label><input type="number" id="productStock" class="form-control" required></div>
                 </div>
                 <div class="form-row">
+                    <div class="form-group"><label for="productDepartment">Department (Optional)</label><input type="text" id="productDepartment" class="form-control" placeholder="e.g. Electronics, Fashion, Grocery"></div>
+                    <div class="form-group"><label for="productCoinReward">Purchase Coin Reward (per Qty)</label><input type="number" id="productCoinReward" class="form-control" min="0" placeholder="e.g. 10"></div>
                     <div class="form-group"><label for="productSales">Total Sales</label><input type="number" id="productSales" class="form-control"></div>
                 </div>
                 <div class="form-group"><label for="productDescription">Product Details</label><textarea id="productDescription" class="form-control" rows="4"></textarea></div>
@@ -1127,25 +1181,192 @@
         </div>
     </div>
 
-    <!-- Offer Modal -->
+    <!-- Offer / Choice Campaign Modal -->
     <div id="offerModal" class="modal">
-        <div class="modal-content">
+        <div class="modal-content" style="max-width: 720px;">
             <button class="close-modal-btn" onclick="closeModal('offerModal')"><i class="fas fa-times"></i></button>
-            <h3 style="margin-bottom: 14px;">Create Promotional Offer</h3>
+            <h3 id="offerModalTitle" style="margin-bottom: 14px;">Create Offer / Choice Campaign</h3>
             <form id="offerForm">
-                <div class="form-group"><label for="offerName">Offer Name</label><input type="text" id="offerName" class="form-control" required></div>
+                <input type="hidden" id="editOfferId">
                 <div class="form-row">
-                    <div class="form-group"><label for="offerTitle">Offer Title</label><input type="text" id="offerTitle" class="form-control"></div>
-                    <div class="form-group"><label for="offerSubtitle">Offer Subtitle</label><input type="text" id="offerSubtitle" class="form-control"></div>
+                    <div class="form-group"><label for="offerTitle">Campaign Title</label><input type="text" id="offerTitle" class="form-control" placeholder="e.g. Choice Any 3 @ Free Delivery" required></div>
+                    <div class="form-group"><label for="offerBadgeText">Badge Label (Optional)</label><input type="text" id="offerBadgeText" class="form-control" placeholder="e.g. CHOICE, HOT"></div>
+                </div>
+                <div class="form-group"><label for="offerSubtitle">Subtitle / Details</label><input type="text" id="offerSubtitle" class="form-control" placeholder="Pick 3 items to unlock free delivery & 10% off"></div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="offerType">Offer Type</label>
+                        <select id="offerType" class="form-control" onchange="toggleOfferTypeFields()">
+                            <option value="choice_bundle">Daraz-Style Choice Bundle (Buy N+ Items)</option>
+                            <option value="free_shipping_combo">Free Shipping Combo</option>
+                            <option value="spend_discount">Minimum Spend Discount</option>
+                            <option value="flash_sale">Flash Sale / Direct Offer</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label for="offerMinItems">Min Items Required (Choice)</label><input type="number" id="offerMinItems" class="form-control" min="1" value="3"></div>
+                    <div class="form-group"><label for="offerMinSpend">Min Spend (৳, Optional)</label><input type="number" id="offerMinSpend" class="form-control" min="0" value="0"></div>
                 </div>
                 <div class="form-row">
-                    <div class="form-group"><label for="offerDiscount">Discount (%)</label><input type="number" id="offerDiscount" class="form-control" required></div>
-                    <div class="form-group"><label for="offerCategory">Applicable To</label><select id="offerCategory" class="form-control"><option value="">All Categories</option></select></div>
+                    <div class="form-group">
+                        <label for="offerDiscountType">Discount Type</label>
+                        <select id="offerDiscountType" class="form-control">
+                            <option value="percent">Percentage (%)</option>
+                            <option value="fixed">Fixed Amount (৳)</option>
+                            <option value="none">No Extra Discount (Shipping Only)</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label for="offerDiscount">Discount Value</label><input type="number" id="offerDiscount" class="form-control" min="0" value="0"></div>
+                    <div class="form-group" style="display:flex; align-items:center; padding-top:22px;">
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                            <input type="checkbox" id="offerFreeShipping"> <strong>Include Free Shipping</strong>
+                        </label>
+                    </div>
                 </div>
-                <div class="form-group"><label for="offerExpiry">Expiry Date</label><input type="date" id="offerExpiry" class="form-control" required></div>
+                <div class="form-row">
+                    <div class="form-group"><label for="offerCategory">Target Category (Optional)</label><select id="offerCategory" class="form-control"><option value="">All Categories</option></select></div>
+                    <div class="form-group"><label for="offerDepartment">Target Department (Optional)</label><input type="text" id="offerDepartment" class="form-control" placeholder="e.g. Fashion, Electronics"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="offerStartAt">Start Date &amp; Time (Optional)</label><input type="datetime-local" id="offerStartAt" class="form-control"></div>
+                    <div class="form-group"><label for="offerExpiry">End Date &amp; Time (Optional)</label><input type="datetime-local" id="offerExpiry" class="form-control"></div>
+                </div>
+                <div class="form-group">
+                    <label style="display:flex; justify-content:space-between; align-items:center;">
+                        <span>Attach Shop Products to This Offer (Recommended for Choice)</span>
+                        <input type="text" id="offerProductsSearch" class="form-control" style="max-width:220px; padding:4px 8px; font-size:12px;" placeholder="Filter products..." oninput="renderOfferProductsChecklist()">
+                    </label>
+                    <div id="offerProductsChecklist" style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border-color); background: var(--light-gray); padding: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; margin-top: 6px;"></div>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" id="offerActive" checked> <strong>Campaign Active</strong>
+                    </label>
+                </div>
                 <div style="display:flex; gap:10px;">
                     <button type="submit" class="btn btn-primary">Save Offer</button>
                     <button type="button" class="btn btn-secondary" onclick="closeModal('offerModal')" style="margin-top:0;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Voucher Modal -->
+    <div id="voucherModal" class="modal">
+        <div class="modal-content" style="max-width: 720px;">
+            <button class="close-modal-btn" onclick="closeModal('voucherModal')"><i class="fas fa-times"></i></button>
+            <h3 id="voucherModalTitle" style="margin-bottom: 14px;">Create Scoped Voucher</h3>
+            <form id="voucherForm">
+                <input type="hidden" id="editVoucherId">
+                <div class="form-row">
+                    <div class="form-group"><label for="vcCode">Voucher Code</label><input type="text" id="vcCode" class="form-control" placeholder="e.g. FREESHIP, BKASH15, FIRST100" style="text-transform:uppercase;" required></div>
+                    <div class="form-group"><label for="vcTitle">Display Title</label><input type="text" id="vcTitle" class="form-control" placeholder="e.g. bKash Payment 15% Off" required></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vcScope">Voucher Target Scope</label>
+                        <select id="vcScope" class="form-control" onchange="toggleVoucherScopeFields()">
+                            <option value="order">General / Category / Dept Order</option>
+                            <option value="shipping">Delivery / Shipping Fee Discount</option>
+                            <option value="payment">Payment Method / Gateway Specific</option>
+                            <option value="offer">Specific Active Offer Linked</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="vcDiscountType">Discount Type</label>
+                        <select id="vcDiscountType" class="form-control">
+                            <option value="fixed">Fixed Amount (৳)</option>
+                            <option value="percent">Percentage (%)</option>
+                            <option value="free_shipping">100% Free Shipping</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label for="vcDiscountValue">Value (৳ or %)</label><input type="number" id="vcDiscountValue" class="form-control" min="0" value="50"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="vcMaxDiscount">Max Discount Cap (৳, Optional)</label><input type="number" id="vcMaxDiscount" class="form-control" min="0" placeholder="No cap if empty"></div>
+                    <div class="form-group"><label for="vcMinOrder">Min Spend (৳)</label><input type="number" id="vcMinOrder" class="form-control" min="0" value="0"></div>
+                    <div class="form-group"><label for="vcUsageLimit">Total Usage Limit (Optional)</label><input type="number" id="vcUsageLimit" class="form-control" min="0" placeholder="Unlimited if empty"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="vcCategory">Restrict Category (Optional)</label><select id="vcCategory" class="form-control"><option value="">Any Category</option></select></div>
+                    <div class="form-group"><label for="vcDepartment">Restrict Department (Optional)</label><input type="text" id="vcDepartment" class="form-control" placeholder="e.g. Electronics"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group" id="vcPaymentGroup">
+                        <label for="vcPaymentMethod">Required Payment Method / Gateway</label>
+                        <select id="vcPaymentMethod" class="form-control"></select>
+                    </div>
+                    <div class="form-group" id="vcOfferGroup">
+                        <label for="vcOfferId">Linked Offer Campaign</label>
+                        <select id="vcOfferId" class="form-control"><option value="">-- Select Offer --</option></select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vcEligibility">Customer Eligibility</label>
+                        <select id="vcEligibility" class="form-control" onchange="toggleVoucherEligibility()">
+                            <option value="all">All Customers</option>
+                            <option value="first_order">First-Time Order Customers Only</option>
+                            <option value="specific">Specific Customer (By Email)</option>
+                        </select>
+                    </div>
+                    <div class="form-group hidden" id="vcTargetEmailGroup">
+                        <label for="vcTargetEmail">Customer Email</label>
+                        <input type="email" id="vcTargetEmail" class="form-control" placeholder="customer@example.com">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="vcStartAt">Valid From (Date &amp; Time)</label><input type="datetime-local" id="vcStartAt" class="form-control"></div>
+                    <div class="form-group"><label for="vcEndAt">Valid Until (Date &amp; Time)</label><input type="datetime-local" id="vcEndAt" class="form-control"></div>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" id="vcActive" checked> <strong>Voucher Active</strong>
+                    </label>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button type="submit" class="btn btn-primary">Save Voucher</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('voucherModal')" style="margin-top:0;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reward Event Modal -->
+    <div id="rewardEventModal" class="modal">
+        <div class="modal-content" style="max-width: 560px;">
+            <button class="close-modal-btn" onclick="closeModal('rewardEventModal')"><i class="fas fa-times"></i></button>
+            <h3 id="rewardEventModalTitle" style="margin-bottom: 14px;">Create Coin Reward Event</h3>
+            <form id="rewardEventForm">
+                <input type="hidden" id="editRewardEventId">
+                <div class="form-group"><label for="reTitle">Event Title</label><input type="text" id="reTitle" class="form-control" placeholder="e.g. Weekend Double Product Coins" required></div>
+                <div class="form-group"><label for="reDesc">Description</label><input type="text" id="reDesc" class="form-control" placeholder="Extra bonus coins on selected product purchase"></div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reType">Event Type</label>
+                        <select id="reType" class="form-control">
+                            <option value="product_purchase">Product Purchase Bonus Coins</option>
+                            <option value="daily_bonus">Daily Login Boost Event</option>
+                            <option value="referral_boost">Referral Boost Event</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label for="reCoinAmount">Bonus Coins</label><input type="number" id="reCoinAmount" class="form-control" min="1" value="15" required></div>
+                </div>
+                <div class="form-group">
+                    <label for="reTargetProduct">Target Product (All products if none selected)</label>
+                    <select id="reTargetProduct" class="form-control"><option value="">All Products</option></select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="reStartAt">Start Date &amp; Time</label><input type="datetime-local" id="reStartAt" class="form-control"></div>
+                    <div class="form-group"><label for="reEndAt">End Date &amp; Time</label><input type="datetime-local" id="reEndAt" class="form-control"></div>
+                </div>
+                <div style="margin-bottom: 12px;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" id="reActive" checked> <strong>Event Active</strong>
+                    </label>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button type="submit" class="btn btn-primary">Save Event</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('rewardEventModal')" style="margin-top:0;">Cancel</button>
                 </div>
             </form>
         </div>
@@ -1398,7 +1619,10 @@
 
         let adminProducts = [], adminCategories = [], adminOrders = [], adminReturns = [],
             adminReturnReasons = [], adminCancelReasons = [], adminCustomers = [],
-            adminOffers = [], adminPopups = [], adminGateways = [], adminSeoKeywords = [], adminRestrictedKeywords = [];
+            adminOffers = [], adminVouchers = [], adminRewardEvents = [],
+            adminRewardsSettings = { coinsEnabled:true, coinValueBdt:1, maxRedeemPercent:50, referralReferrerCoins:50, referralRefereeCoins:25, dailyLoginCoins:5, streakBonusCoins:20, defaultProductCoinReward:0 },
+            adminSelectedOfferProductIds = [],
+            adminPopups = [], adminGateways = [], adminSeoKeywords = [], adminRestrictedKeywords = [];
         let dashChart = null;
         let isEditingProduct = false, editingProductId = null, isEditingCategory = false, editingCategoryId = null;
         let isEditingPopUp = false, editingPopUpId = null, isEditingGateway = false, editingGatewayId = null;
@@ -1866,7 +2090,36 @@
                 categoryForm.reset(); document.querySelector('input[name="catMediaType"][value="icon"]').checked = true; toggleCategoryMedia(); openModal('categoryModal');
             });
             document.getElementById('createOfferBtn').addEventListener('click', () => {
-                offerForm.reset(); document.getElementById('offerExpiry').value = new Date().toISOString().split('T')[0]; openModal('offerModal');
+                document.getElementById('editOfferId').value = '';
+                document.getElementById('offerModalTitle').textContent = 'Create Offer / Choice Campaign';
+                offerForm.reset();
+                document.getElementById('offerType').value = 'choice_bundle';
+                document.getElementById('offerMinItems').value = '3';
+                document.getElementById('offerDiscountType').value = 'percent';
+                document.getElementById('offerDiscount').value = '0';
+                document.getElementById('offerActive').checked = true;
+                adminSelectedOfferProductIds = [];
+                populateOfferProductAndCategoryHelpers();
+                renderOfferProductsChecklist();
+                openModal('offerModal');
+            });
+            document.getElementById('createVoucherBtn').addEventListener('click', () => {
+                document.getElementById('editVoucherId').value = '';
+                document.getElementById('voucherModalTitle').textContent = 'Create Scoped Voucher';
+                document.getElementById('voucherForm').reset();
+                document.getElementById('vcActive').checked = true;
+                populateVoucherHelpers();
+                toggleVoucherScopeFields();
+                toggleVoucherEligibility();
+                openModal('voucherModal');
+            });
+            document.getElementById('createRewardEventBtn').addEventListener('click', () => {
+                document.getElementById('editRewardEventId').value = '';
+                document.getElementById('rewardEventModalTitle').textContent = 'Create Coin Reward Event';
+                document.getElementById('rewardEventForm').reset();
+                document.getElementById('reActive').checked = true;
+                populateRewardEventProducts();
+                openModal('rewardEventModal');
             });
             document.getElementById('addPopUpBtn').addEventListener('click', () => {
                 isEditingPopUp = false; document.getElementById('popUpModalTitle').textContent = 'Configure Pop Up';
@@ -1892,6 +2145,9 @@
             productForm.addEventListener('submit', handleProductSubmit);
             categoryForm.addEventListener('submit', handleCategorySubmit);
             offerForm.addEventListener('submit', handleOfferSubmit);
+            document.getElementById('voucherForm').addEventListener('submit', handleVoucherSubmit);
+            document.getElementById('rewardsSettingsForm').addEventListener('submit', saveRewardsSettings);
+            document.getElementById('rewardEventForm').addEventListener('submit', handleRewardEventSubmit);
             popUpForm.addEventListener('submit', handlePopUpSubmit);
             gatewayForm.addEventListener('submit', handleGatewaySubmit);
             generalSettingsForm.addEventListener('submit', saveGeneralSettings);
@@ -2010,9 +2266,10 @@
             try {
                 await loadSettings();
                 await loadDeliveryZones();
+                await loadRewardsSettings();
                 await loadSpyDetector();
                 loadCategories(); loadProducts(); loadOrders(); loadReturns();
-                loadReturnReasons(); loadCancelReasons(); loadCustomers(); loadOffers(); loadPopups(); loadGateways();
+                loadReturnReasons(); loadCancelReasons(); loadCustomers(); loadOffers(); loadVouchers(); loadRewardEvents(); loadPopups(); loadGateways();
             } finally { hideLoader(); }
         }
 
@@ -2151,13 +2408,31 @@
         function loadCancelReasons() { db.collection('cancelReasons').onSnapshot(snap => { adminCancelReasons = snap.docs.map(d => ({id: d.id, ...d.data()})); populateCancelReasonsTable(); }); }
         function loadCustomers() { db.collection('users').onSnapshot(snap => { adminCustomers = snap.docs.map(d => ({id: d.id, ...d.data()})); populateCustomersTable(); updateDashboardStats(); if(isSpyDetectorOn) runSpyCheck(); }); }
         function loadOffers() { db.collection('offers').onSnapshot(snap => { adminOffers = snap.docs.map(d => ({id: d.id, ...d.data()})); populateOffersTable(); }); }
+        function loadVouchers() { db.collection('vouchers').onSnapshot(snap => { adminVouchers = snap.docs.map(d => ({id: d.id, ...d.data()})); populateVouchersTable(); }); }
+        function loadRewardEvents() { db.collection('rewardEvents').onSnapshot(snap => { adminRewardEvents = snap.docs.map(d => ({id: d.id, ...d.data()})); populateRewardEventsTable(); }); }
+        async function loadRewardsSettings() {
+            try {
+                const snap = await db.collection('settings').doc('rewards').get();
+                if (snap.exists) {
+                    adminRewardsSettings = { ...adminRewardsSettings, ...snap.data() };
+                }
+                document.getElementById('rwCoinsEnabled').checked = adminRewardsSettings.coinsEnabled !== false;
+                document.getElementById('rwCoinValueBdt').value = adminRewardsSettings.coinValueBdt ?? 1;
+                document.getElementById('rwMaxRedeemPercent').value = adminRewardsSettings.maxRedeemPercent ?? 50;
+                document.getElementById('rwDefaultProductCoins').value = adminRewardsSettings.defaultProductCoinReward ?? 0;
+                document.getElementById('rwDailyLoginCoins').value = adminRewardsSettings.dailyLoginCoins ?? 5;
+                document.getElementById('rwStreakBonusCoins').value = adminRewardsSettings.streakBonusCoins ?? 20;
+                document.getElementById('rwReferrerCoins').value = adminRewardsSettings.referralReferrerCoins ?? 50;
+                document.getElementById('rwRefereeCoins').value = adminRewardsSettings.referralRefereeCoins ?? 25;
+            } catch (e) { console.error(e); }
+        }
         function loadPopups() { db.collection('popups').onSnapshot(snap => { adminPopups = snap.docs.map(d => ({id: d.id, ...d.data()})); populatePopUpsTable(); }); }
         function loadGateways() { db.collection('paymentGateways').onSnapshot(snap => { adminGateways = snap.docs.map(d => ({id: d.id, ...d.data()})); populateGatewaysTable(); }); }
 
         function populateProductsTable() {
             productsTable.innerHTML = '';
             const searchVal = (document.getElementById('productSearchById')?.value || '').toLowerCase().trim();
-            adminProducts.filter(p => !searchVal || (p.pid||'').toLowerCase().includes(searchVal) || (p.name||'').toLowerCase().includes(searchVal)).forEach(p => {
+            adminProducts.filter(p => !searchVal || (p.pid||'').toLowerCase().includes(searchVal) || (p.name||'').toLowerCase().includes(searchVal) || (p.department||'').toLowerCase().includes(searchVal)).forEach(p => {
                 const imgData = (p.images && p.images.length) ? p.images[0] : '';
                 const imgUrl = typeof imgData === 'string' ? imgData : (imgData.url || '');
                 let imgHtml = imgUrl ? `<img src="${imgUrl}" style="width:38px; height:38px; object-fit:cover; border:1px solid var(--border-color);">` : '';
@@ -2165,7 +2440,9 @@
                 let statusClass = curStat === 'Active' ? 'status-active' : (curStat === 'Out of Stock' ? 'status-out' : 'status-cancelled');
                 let hasVar = (p.variants && p.variants.length) || (p.sizeOnlyVariants && p.sizeOnlyVariants.length);
                 let toggleBtn = hasVar ? `<button class="btn-action btn-view" onclick="toggleVariants('${p.id}')"><i class="fas fa-chevron-down" id="icon-var-${p.id}"></i></button>` : '';
-                productsTable.insertAdjacentHTML('beforeend', `<tr><td><div style="display:flex;align-items:center;gap:8px;">${imgHtml}<strong>${p.pid||'N/A'}</strong></div></td><td>${p.name}</td><td>${p.category}</td><td>৳${p.price}</td><td>${p.stock||0}</td><td><span class="status ${statusClass}">${curStat}</span></td><td><div class="action-buttons">${toggleBtn}<button class="btn-action btn-edit" onclick="editProduct('${p.id}')"><i class="fas fa-edit"></i></button><button class="btn-action btn-delete" onclick="deleteProduct('${p.id}')"><i class="fas fa-trash"></i></button></div></td></tr>`);
+                const deptTag = p.department ? `<br><small style="color:var(--gray-color);">Dept: ${p.department}</small>` : '';
+                const coinTag = Number(p.coinReward) > 0 ? `<br><small style="color:#d97706;">+${p.coinReward} Coins</small>` : '';
+                productsTable.insertAdjacentHTML('beforeend', `<tr><td><div style="display:flex;align-items:center;gap:8px;">${imgHtml}<strong>${p.pid||'N/A'}</strong></div></td><td>${p.name}${coinTag}</td><td>${p.category}${deptTag}</td><td>৳${p.price}</td><td>${p.stock||0}</td><td><span class="status ${statusClass}">${curStat}</span></td><td><div class="action-buttons">${toggleBtn}<button class="btn-action btn-edit" onclick="editProduct('${p.id}')"><i class="fas fa-edit"></i></button><button class="btn-action btn-delete" onclick="deleteProduct('${p.id}')"><i class="fas fa-trash"></i></button></div></td></tr>`);
             });
         }
 
@@ -2300,7 +2577,8 @@
             adminCustomers.filter(c => !sv || (c.id||'').toLowerCase().includes(sv) || (c.name||'').toLowerCase().includes(sv) || (c.email||'').toLowerCase().includes(sv) || (c.phone||'').toLowerCase().includes(sv)).forEach(c => {
                 const badge = c.isBlocked ? `<span class="status status-cancelled">Blocked</span>` : `<span class="status status-active">Active</span>`;
                 const btn = c.isBlocked ? `<button class="btn-action btn-success" onclick="unblockUser('${c.id}')">Unblock</button>` : `<button class="btn-action btn-delete" onclick="openBlockUserModal('${c.id}')">Block</button>`;
-                customersTable.insertAdjacentHTML('beforeend', `<tr><td>${c.id}</td><td>${c.name||'N/A'}</td><td>${c.email||'N/A'}</td><td>${c.phone||'N/A'}</td><td>-</td><td><div class="action-buttons">${badge}${btn}</div></td></tr>`);
+                const coinsLabel = `<small style="color:#d97706; font-weight:bold;">${c.coins || 0} Coins</small>${c.referralCode ? `<br><small style="color:var(--gray-color);">Ref: ${c.referralCode}</small>` : ''}`;
+                customersTable.insertAdjacentHTML('beforeend', `<tr><td>${c.id}</td><td>${c.name||'N/A'}</td><td>${c.email||'N/A'}</td><td>${c.phone||'N/A'}</td><td>${coinsLabel}</td><td><div class="action-buttons">${badge}${btn}</div></td></tr>`);
             });
         }
         window.openBlockUserModal = function(uid) { document.getElementById('blockUserId').value=uid; document.getElementById('blockReason').value=''; openModal('blockUserModal'); };
@@ -2308,8 +2586,87 @@
 
         function populateOffersTable() {
             offersTable.innerHTML = '';
-            adminOffers.forEach(o => offersTable.insertAdjacentHTML('beforeend', `<tr><td>${o.name}</td><td>${o.discount}%</td><td>${o.category}</td><td>${o.expiry}</td><td><span class="status status-active">Active</span></td><td><button class="btn-action btn-delete" onclick="deleteOffer('${o.id}')"><i class="fas fa-trash"></i></button></td></tr>`));
+            if (!adminOffers.length) {
+                offersTable.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px;">No offer campaigns yet.</td></tr>`;
+                return;
+            }
+            adminOffers.forEach(o => {
+                const title = o.title || o.offerTitle || o.name || 'Offer';
+                const dType = o.discountType || (o.discount ? 'percent' : 'none');
+                const dVal = o.discountValue ?? o.discount ?? 0;
+                const discText = dType === 'fixed' ? `৳${dVal} Off` : (dType === 'percent' && dVal > 0 ? `${dVal}% Off` : 'No % Off');
+                const rules = `${o.offerType || 'choice_bundle'} · ${discText}${o.freeShipping ? ' + Free Shipping' : ''}${o.minItemsRequired ? ` · Pick ${o.minItemsRequired}+` : ''}`;
+                const prodCount = (o.productIds || []).length;
+                const scope = `${prodCount > 0 ? `${prodCount} attached items` : (o.categorySlug || o.category || 'All')} ${o.department ? `(${o.department})` : ''}`;
+                const windowStr = [o.startAt ? o.startAt.replace('T',' ') : '', o.endAt || o.expiry ? (o.endAt || o.expiry).replace('T',' ') : 'No End'].filter(Boolean).join(' → ');
+                const statusBadge = o.active !== false ? `<span class="status status-active">Active</span>` : `<span class="status status-cancelled">Paused</span>`;
+                offersTable.insertAdjacentHTML('beforeend', `<tr>
+                    <td><strong>${title}</strong>${o.badgeText ? `<br><small style="color:var(--primary-color);">${o.badgeText}</small>` : ''}</td>
+                    <td>${rules}</td>
+                    <td>${scope}</td>
+                    <td><small>${windowStr}</small></td>
+                    <td>${statusBadge}</td>
+                    <td><div class="action-buttons"><button class="btn-action btn-edit" onclick="editOffer('${o.id}')"><i class="fas fa-edit"></i></button><button class="btn-action btn-delete" onclick="deleteOffer('${o.id}')"><i class="fas fa-trash"></i></button></div></td>
+                </tr>`);
+            });
         }
+
+        function populateVouchersTable() {
+            const tbody = document.getElementById('vouchersTable');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            if (!adminVouchers.length) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px;">No vouchers created yet.</td></tr>`;
+                return;
+            }
+            adminVouchers.forEach(v => {
+                const benefit = v.discountType === 'free_shipping' ? 'Free Shipping' : (v.discountType === 'percent' ? `${v.discountValue}% Off` : `৳${v.discountValue} Off`);
+                const targetParts = [];
+                if (v.department) targetParts.push(`Dept: ${v.department}`);
+                if (v.categorySlug) targetParts.push(`Cat: ${v.categorySlug}`);
+                if (v.paymentMethod) targetParts.push(`Pay: ${v.paymentMethod}`);
+                if (v.offerId) {
+                    const matchedOff = adminOffers.find(x => x.id === v.offerId);
+                    targetParts.push(`Offer: ${matchedOff ? (matchedOff.title || matchedOff.name) : v.offerId}`);
+                }
+                const custLabel = v.customerEligibility === 'first_order' ? 'First Order Only' : (v.customerEligibility === 'specific' ? `Only: ${v.targetCustomerEmail}` : 'All Users');
+                const validStr = [v.startAt ? v.startAt.replace('T',' ') : '', v.endAt ? v.endAt.replace('T',' ') : 'No expiry'].filter(Boolean).join(' → ');
+                const statusBadge = v.active !== false ? `<span class="status status-active">Active</span>` : `<span class="status status-cancelled">Paused</span>`;
+                tbody.insertAdjacentHTML('beforeend', `<tr>
+                    <td><strong>${v.code}</strong><br><small>${v.title}</small></td>
+                    <td><strong style="color:var(--primary-color);">${(v.voucherScope || 'order').toUpperCase()}</strong><br>${benefit}${v.minOrderAmount ? `<br><small>Min ৳${v.minOrderAmount}</small>` : ''}</td>
+                    <td><small>${targetParts.length ? targetParts.join(' · ') : 'Storewide'}</small></td>
+                    <td>${custLabel}<br><small>${validStr}</small></td>
+                    <td>${v.usedCount || 0} / ${v.usageLimit || '∞'}<br>${statusBadge}</td>
+                    <td><div class="action-buttons"><button class="btn-action btn-edit" onclick="editVoucher('${v.id}')"><i class="fas fa-edit"></i></button><button class="btn-action btn-delete" onclick="deleteVoucher('${v.id}')"><i class="fas fa-trash"></i></button></div></td>
+                </tr>`);
+            });
+        }
+
+        function populateRewardEventsTable() {
+            const tbody = document.getElementById('rewardEventsTable');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            if (!adminRewardEvents.length) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px;">No special reward events created yet.</td></tr>`;
+                return;
+            }
+            adminRewardEvents.forEach(ev => {
+                const prod = ev.targetProductId ? adminProducts.find(p => p.id === ev.targetProductId) : null;
+                const validStr = [ev.startAt ? ev.startAt.replace('T',' ') : '', ev.endAt ? ev.endAt.replace('T',' ') : 'Always'].filter(Boolean).join(' → ');
+                const statusBadge = ev.active ? `<span class="status status-active">Active</span>` : `<span class="status status-cancelled">Paused</span>`;
+                tbody.insertAdjacentHTML('beforeend', `<tr>
+                    <td><strong>${ev.title}</strong><br><small>${ev.description || ''}</small></td>
+                    <td>${ev.eventType}</td>
+                    <td><strong style="color:#d97706;">+${ev.coinAmount} Coins</strong></td>
+                    <td>${prod ? prod.name : 'All Products'}</td>
+                    <td><small>${validStr}</small></td>
+                    <td>${statusBadge}</td>
+                    <td><div class="action-buttons"><button class="btn-action btn-edit" onclick="editRewardEvent('${ev.id}')"><i class="fas fa-edit"></i></button><button class="btn-action btn-delete" onclick="deleteRewardEvent('${ev.id}')"><i class="fas fa-trash"></i></button></div></td>
+                </tr>`);
+            });
+        }
+
         function populatePopUpsTable() {
             popUpsTable.innerHTML = '';
             adminPopups.forEach(p => popUpsTable.insertAdjacentHTML('beforeend', `<tr><td><img src="${p.bannerLogo||p.image||''}" width="40"></td><td>${p.name||'Popup'}</td><td>${p.section}</td><td>${p.actionButtonName||'-'}</td><td><span class="status status-active">Live</span></td><td><button class="btn-action btn-edit" onclick="editPopUp('${p.id}')"><i class="fas fa-edit"></i></button><button class="btn-action btn-delete" onclick="deletePopUp('${p.id}')"><i class="fas fa-trash"></i></button></td></tr>`));
@@ -2319,11 +2676,14 @@
             adminGateways.forEach(g => gatewaysTable.insertAdjacentHTML('beforeend', `<tr><td><img src="${g.logo}" width="38"></td><td>${g.name}</td><td>${(g.type||'p2p').toUpperCase()}</td><td><button class="btn-action btn-edit" onclick="editGateway('${g.id}')"><i class="fas fa-edit"></i></button><button class="btn-action btn-delete" onclick="deleteGateway('${g.id}')"><i class="fas fa-trash"></i></button></td></tr>`));
         }
         function populateCategoryDropdowns() {
+            const vcCat = document.getElementById('vcCategory');
             while (productCategorySelect.options.length > 1) productCategorySelect.remove(1);
             while (offerCategorySelect.options.length > 1) offerCategorySelect.remove(1);
+            if (vcCat) while (vcCat.options.length > 1) vcCat.remove(1);
             adminCategories.forEach(c => {
                 productCategorySelect.add(new Option(c.name, c.slug));
                 offerCategorySelect.add(new Option(c.name, c.slug));
+                if (vcCat) vcCat.add(new Option(c.name, c.slug));
             });
         }
         function updateDashboardStats() {
@@ -2386,6 +2746,8 @@
             const allowedGateways = Array.from(document.querySelectorAll('.gateway-checkbox:checked')).map(c => c.value);
             const payload = {
                 pid, name: document.getElementById('productName').value, category: document.getElementById('productCategory').value,
+                department: document.getElementById('productDepartment').value.trim(),
+                coinReward: parseInt(document.getElementById('productCoinReward').value) || 0,
                 originalPrice, price, discount, stock, sales: parseInt(document.getElementById('productSales').value)||0,
                 description: $('#productDescription').summernote('code'), status, images, seo_tag: adminSeoKeywords.join(', '),
                 variants, sizeOnlyVariants, allowedGateways, hasReturnPolicy, returnTime: hasReturnPolicy ? document.getElementById('returnRefundTime').value : null,
@@ -2413,16 +2775,267 @@
             } finally { hideLoader(); }
         }
 
+        function populateOfferProductAndCategoryHelpers() {
+            populateCategoryDropdowns();
+        }
+
+        window.toggleOfferTypeFields = function() {
+            const type = document.getElementById('offerType').value;
+            const minItemsInp = document.getElementById('offerMinItems');
+            if (type === 'choice_bundle' || type === 'free_shipping_combo') {
+                if (!minItemsInp.value || Number(minItemsInp.value) < 1) minItemsInp.value = '3';
+            }
+        };
+
+        window.renderOfferProductsChecklist = function() {
+            const box = document.getElementById('offerProductsChecklist');
+            if (!box) return;
+            const q = (document.getElementById('offerProductsSearch')?.value || '').toLowerCase().trim();
+            box.innerHTML = '';
+            const list = adminProducts.filter(p => !q || (p.name||'').toLowerCase().includes(q) || (p.pid||'').toLowerCase().includes(q) || (p.category||'').toLowerCase().includes(q));
+            if (!list.length) {
+                box.innerHTML = '<div style="grid-column:1/-1; font-size:12px; color:var(--gray-color);">No matching products.</div>';
+                return;
+            }
+            list.forEach(p => {
+                const checked = adminSelectedOfferProductIds.includes(p.id) ? 'checked' : '';
+                box.insertAdjacentHTML('beforeend', `<label style="display:flex; align-items:center; gap:6px; font-size:12px; background:var(--light-color); padding:6px 8px; border:1px solid var(--border-color); cursor:pointer;">
+                    <input type="checkbox" ${checked} onchange="toggleOfferProduct('${p.id}', this.checked)">
+                    <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.name} (৳${p.price})</span>
+                </label>`);
+            });
+        };
+
+        window.toggleOfferProduct = function(pid, checked) {
+            if (checked && !adminSelectedOfferProductIds.includes(pid)) adminSelectedOfferProductIds.push(pid);
+            else if (!checked) adminSelectedOfferProductIds = adminSelectedOfferProductIds.filter(x => x !== pid);
+        };
+
+        window.editOffer = function(id) {
+            const o = adminOffers.find(x => x.id === id);
+            if (!o) return;
+            document.getElementById('editOfferId').value = o.id;
+            document.getElementById('offerModalTitle').textContent = 'Edit Offer Campaign';
+            document.getElementById('offerTitle').value = o.title || o.offerTitle || o.name || '';
+            document.getElementById('offerBadgeText').value = o.badgeText || '';
+            document.getElementById('offerSubtitle').value = o.subtitle || o.offerSubtitle || '';
+            document.getElementById('offerType').value = o.offerType || 'choice_bundle';
+            document.getElementById('offerMinItems').value = o.minItemsRequired || 1;
+            document.getElementById('offerMinSpend').value = o.minSpendAmount || 0;
+            document.getElementById('offerDiscountType').value = o.discountType || (o.discount ? 'percent' : 'none');
+            document.getElementById('offerDiscount').value = o.discountValue ?? o.discount ?? 0;
+            document.getElementById('offerFreeShipping').checked = Boolean(o.freeShipping);
+            document.getElementById('offerCategory').value = o.categorySlug || (o.category && o.category !== 'All Categories' ? o.category : '');
+            document.getElementById('offerDepartment').value = o.department || '';
+            document.getElementById('offerStartAt').value = o.startAt || '';
+            document.getElementById('offerExpiry').value = o.endAt || o.expiry || '';
+            document.getElementById('offerActive').checked = o.active !== false;
+            adminSelectedOfferProductIds = Array.isArray(o.productIds) ? [...o.productIds] : [];
+            populateOfferProductAndCategoryHelpers();
+            renderOfferProductsChecklist();
+            openModal('offerModal');
+        };
+
         async function handleOfferSubmit(e) {
             e.preventDefault(); showLoader();
+            const editId = document.getElementById('editOfferId').value;
+            const title = document.getElementById('offerTitle').value.trim();
+            const discountType = document.getElementById('offerDiscountType').value;
+            const discountValue = parseFloat(document.getElementById('offerDiscount').value) || 0;
+            const catSlug = document.getElementById('offerCategory').value;
+            const endAt = document.getElementById('offerExpiry').value;
+            const payload = {
+                name: title,
+                title,
+                offerTitle: title,
+                subtitle: document.getElementById('offerSubtitle').value.trim(),
+                offerSubtitle: document.getElementById('offerSubtitle').value.trim(),
+                badgeText: document.getElementById('offerBadgeText').value.trim(),
+                offerType: document.getElementById('offerType').value,
+                minItemsRequired: parseInt(document.getElementById('offerMinItems').value) || 1,
+                minSpendAmount: parseFloat(document.getElementById('offerMinSpend').value) || 0,
+                discountType,
+                discountValue,
+                discount: discountType === 'percent' ? discountValue : 0,
+                freeShipping: document.getElementById('offerFreeShipping').checked,
+                category: catSlug || 'All Categories',
+                categorySlug: catSlug || '',
+                department: document.getElementById('offerDepartment').value.trim(),
+                productIds: [...adminSelectedOfferProductIds],
+                startAt: document.getElementById('offerStartAt').value || '',
+                endAt: endAt || '',
+                expiry: endAt || '',
+                active: document.getElementById('offerActive').checked,
+            };
             try {
-                await db.collection('offers').add({
-                    name: document.getElementById('offerName').value, discount: parseInt(document.getElementById('offerDiscount').value),
-                    category: document.getElementById('offerCategory').value || 'All Categories', expiry: document.getElementById('offerExpiry').value,
-                    offerTitle: document.getElementById('offerTitle').value, offerSubtitle: document.getElementById('offerSubtitle').value
-                });
+                if (editId) await db.collection('offers').doc(editId).update(payload);
+                else await db.collection('offers').add(payload);
                 closeModal('offerModal');
-            } finally { hideLoader(); }
+            } catch(err) { alert(err.message); } finally { hideLoader(); }
+        }
+
+        function populateVoucherHelpers() {
+            populateCategoryDropdowns();
+            const pmSelect = document.getElementById('vcPaymentMethod');
+            if (pmSelect) {
+                pmSelect.innerHTML = '<option value="">-- Any Payment Method --</option><option value="Cash on Delivery">Cash on Delivery</option>';
+                adminGateways.forEach(g => pmSelect.add(new Option(g.name, g.name)));
+            }
+            const offSelect = document.getElementById('vcOfferId');
+            if (offSelect) {
+                offSelect.innerHTML = '<option value="">-- Select Offer Campaign --</option>';
+                adminOffers.forEach(o => offSelect.add(new Option(o.title || o.offerTitle || o.name || o.id, o.id)));
+            }
+        }
+
+        window.toggleVoucherScopeFields = function() {
+            const scope = document.getElementById('vcScope').value;
+            document.getElementById('vcPaymentGroup').style.display = scope === 'payment' ? 'block' : 'none';
+            document.getElementById('vcOfferGroup').style.display = scope === 'offer' ? 'block' : 'none';
+            if (scope === 'shipping' && document.getElementById('vcDiscountType').value !== 'free_shipping') {
+                document.getElementById('vcDiscountType').value = 'free_shipping';
+            }
+        };
+
+        window.toggleVoucherEligibility = function() {
+            const el = document.getElementById('vcEligibility').value;
+            document.getElementById('vcTargetEmailGroup').classList.toggle('hidden', el !== 'specific');
+        };
+
+        window.editVoucher = function(id) {
+            const v = adminVouchers.find(x => x.id === id);
+            if (!v) return;
+            populateVoucherHelpers();
+            document.getElementById('editVoucherId').value = v.id;
+            document.getElementById('voucherModalTitle').textContent = 'Edit Voucher';
+            document.getElementById('vcCode').value = v.code || '';
+            document.getElementById('vcTitle').value = v.title || '';
+            document.getElementById('vcScope').value = v.voucherScope || 'order';
+            document.getElementById('vcDiscountType').value = v.discountType || 'fixed';
+            document.getElementById('vcDiscountValue').value = v.discountValue ?? 0;
+            document.getElementById('vcMaxDiscount').value = v.maxDiscount ?? '';
+            document.getElementById('vcMinOrder').value = v.minOrderAmount ?? 0;
+            document.getElementById('vcUsageLimit').value = v.usageLimit ?? '';
+            document.getElementById('vcCategory').value = v.categorySlug || '';
+            document.getElementById('vcDepartment').value = v.department || '';
+            document.getElementById('vcPaymentMethod').value = v.paymentMethod || '';
+            document.getElementById('vcOfferId').value = v.offerId || '';
+            document.getElementById('vcEligibility').value = v.customerEligibility || 'all';
+            document.getElementById('vcTargetEmail').value = v.targetCustomerEmail || '';
+            document.getElementById('vcStartAt').value = v.startAt || '';
+            document.getElementById('vcEndAt').value = v.endAt || '';
+            document.getElementById('vcActive').checked = v.active !== false;
+            toggleVoucherScopeFields();
+            toggleVoucherEligibility();
+            openModal('voucherModal');
+        };
+
+        window.deleteVoucher = async id => {
+            if (confirm('Delete voucher?')) {
+                showLoader();
+                try { await db.collection('vouchers').doc(id).delete(); } finally { hideLoader(); }
+            }
+        };
+
+        async function handleVoucherSubmit(e) {
+            e.preventDefault(); showLoader();
+            const editId = document.getElementById('editVoucherId').value;
+            const scope = document.getElementById('vcScope').value;
+            const elig = document.getElementById('vcEligibility').value;
+            const payload = {
+                code: document.getElementById('vcCode').value.trim().toUpperCase(),
+                title: document.getElementById('vcTitle').value.trim(),
+                voucherScope: scope,
+                discountType: document.getElementById('vcDiscountType').value,
+                discountValue: parseFloat(document.getElementById('vcDiscountValue').value) || 0,
+                maxDiscount: document.getElementById('vcMaxDiscount').value ? parseFloat(document.getElementById('vcMaxDiscount').value) : null,
+                minOrderAmount: parseFloat(document.getElementById('vcMinOrder').value) || 0,
+                usageLimit: document.getElementById('vcUsageLimit').value ? parseInt(document.getElementById('vcUsageLimit').value) : null,
+                categorySlug: document.getElementById('vcCategory').value || '',
+                department: document.getElementById('vcDepartment').value.trim(),
+                paymentMethod: scope === 'payment' ? document.getElementById('vcPaymentMethod').value : '',
+                offerId: scope === 'offer' ? document.getElementById('vcOfferId').value : '',
+                customerEligibility: elig,
+                targetCustomerEmail: elig === 'specific' ? document.getElementById('vcTargetEmail').value.trim() : '',
+                startAt: document.getElementById('vcStartAt').value || '',
+                endAt: document.getElementById('vcEndAt').value || '',
+                active: document.getElementById('vcActive').checked,
+            };
+            try {
+                if (editId) await db.collection('vouchers').doc(editId).update(payload);
+                else await db.collection('vouchers').add({ ...payload, usedCount: 0 });
+                closeModal('voucherModal');
+            } catch(err) { alert(err.message); } finally { hideLoader(); }
+        }
+
+        async function saveRewardsSettings(e) {
+            e.preventDefault(); showLoader();
+            const payload = {
+                coinsEnabled: document.getElementById('rwCoinsEnabled').checked,
+                coinValueBdt: parseFloat(document.getElementById('rwCoinValueBdt').value) || 1,
+                maxRedeemPercent: parseFloat(document.getElementById('rwMaxRedeemPercent').value) || 50,
+                defaultProductCoinReward: parseInt(document.getElementById('rwDefaultProductCoins').value) || 0,
+                dailyLoginCoins: parseInt(document.getElementById('rwDailyLoginCoins').value) || 0,
+                streakBonusCoins: parseInt(document.getElementById('rwStreakBonusCoins').value) || 0,
+                referralReferrerCoins: parseInt(document.getElementById('rwReferrerCoins').value) || 0,
+                referralRefereeCoins: parseInt(document.getElementById('rwRefereeCoins').value) || 0,
+            };
+            try {
+                await db.collection('settings').doc('rewards').set(payload, { merge: true });
+                adminRewardsSettings = payload;
+                alert('Coins & Referral Settings Saved!');
+            } catch(err) { alert(err.message); } finally { hideLoader(); }
+        }
+
+        function populateRewardEventProducts() {
+            const sel = document.getElementById('reTargetProduct');
+            if (!sel) return;
+            sel.innerHTML = '<option value="">All Products</option>';
+            adminProducts.forEach(p => sel.add(new Option(`${p.name} (৳${p.price})`, p.id)));
+        }
+
+        window.editRewardEvent = function(id) {
+            const ev = adminRewardEvents.find(x => x.id === id);
+            if (!ev) return;
+            populateRewardEventProducts();
+            document.getElementById('editRewardEventId').value = ev.id;
+            document.getElementById('rewardEventModalTitle').textContent = 'Edit Reward Event';
+            document.getElementById('reTitle').value = ev.title || '';
+            document.getElementById('reDesc').value = ev.description || '';
+            document.getElementById('reType').value = ev.eventType || 'product_purchase';
+            document.getElementById('reCoinAmount').value = ev.coinAmount || 10;
+            document.getElementById('reTargetProduct').value = ev.targetProductId || '';
+            document.getElementById('reStartAt').value = ev.startAt || '';
+            document.getElementById('reEndAt').value = ev.endAt || '';
+            document.getElementById('reActive').checked = ev.active !== false;
+            openModal('rewardEventModal');
+        };
+
+        window.deleteRewardEvent = async id => {
+            if (confirm('Delete reward event?')) {
+                showLoader();
+                try { await db.collection('rewardEvents').doc(id).delete(); } finally { hideLoader(); }
+            }
+        };
+
+        async function handleRewardEventSubmit(e) {
+            e.preventDefault(); showLoader();
+            const editId = document.getElementById('editRewardEventId').value;
+            const payload = {
+                title: document.getElementById('reTitle').value.trim(),
+                description: document.getElementById('reDesc').value.trim(),
+                eventType: document.getElementById('reType').value,
+                coinAmount: parseInt(document.getElementById('reCoinAmount').value) || 0,
+                targetProductId: document.getElementById('reTargetProduct').value || '',
+                startAt: document.getElementById('reStartAt').value || '',
+                endAt: document.getElementById('reEndAt').value || '',
+                active: document.getElementById('reActive').checked,
+            };
+            try {
+                if (editId) await db.collection('rewardEvents').doc(editId).update(payload);
+                else await db.collection('rewardEvents').add(payload);
+                closeModal('rewardEventModal');
+            } catch(err) { alert(err.message); } finally { hideLoader(); }
         }
 
         async function handlePopUpSubmit(e) {
@@ -2512,6 +3125,8 @@
         window.editProduct = function(id) {
             const p = adminProducts.find(x => x.id === id); if (!p) return;
             document.getElementById('productName').value = p.name; document.getElementById('productCategory').value = p.category;
+            document.getElementById('productDepartment').value = p.department || '';
+            document.getElementById('productCoinReward').value = p.coinReward ?? '';
             document.getElementById('productOriginalPrice').value = p.originalPrice || ''; document.getElementById('productPrice').value = p.price || '';
             document.getElementById('productStock').value = p.stock || 0; document.getElementById('productSales').value = p.sales || 0;
             $('#productDescription').summernote('code', p.description || ''); document.getElementById('productStatus').value = p.status || 'Active';
@@ -2665,7 +3280,7 @@
             document.getElementById('detailOrderId').innerText = `#${id.substring(0,8)}`;
             document.getElementById('orderDetailsContent').innerHTML = `
                 <div class="detail-row"><div class="detail-label">Items:</div><div class="detail-value">${itemsHtml}</div></div>
-                <div class="detail-row"><div class="detail-label">Total Payable:</div><div class="detail-value"><strong>৳${o.amount}</strong> (Shipping: ৳${o.shippingFee||0})</div></div>
+                <div class="detail-row"><div class="detail-label">Total Payable:</div><div class="detail-value"><strong>৳${o.amount}</strong> (Shipping: ৳${o.shippingFee||0}${o.offerDiscount ? `, Offer: -৳${o.offerDiscount}` : ''}${o.voucherCode ? `, Voucher ${o.voucherCode}` : ''}${o.coinDiscount ? `, Coins: -৳${o.coinDiscount}` : ''})</div></div>
                 <div class="detail-row"><div class="detail-label">District / Upazila:</div><div class="detail-value">${[o.upazila, o.district].filter(Boolean).join(', ') || 'N/A'}</div></div>
                 <div class="detail-row"><div class="detail-label">Address:</div><div class="detail-value">${o.address || 'N/A'}</div></div>
                 <div class="detail-row"><div class="detail-label">Payment:</div><div class="detail-value">${o.payment||'N/A'} ${o.trxId ? `(TrxID: ${o.trxId})` : ''}</div></div>
