@@ -212,7 +212,7 @@
         .wheel-picker-scroll::-webkit-scrollbar { display: none; }
         .wheel-picker-scroll { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</head>
 <body>
     <script>
         const cachedThemePrimary = localStorage.getItem('adminThemePrimary');
@@ -286,7 +286,8 @@
                 <li><a href="#" class="menu-item" data-page="campaignEvents"><i class="fas fa-fire"></i> Campaign Events</a></li>
                 <li><a href="#" class="menu-item" data-page="homeBuilder"><i class="fas fa-sliders-h"></i> Home &amp; UI Builder</a></li>
                 <li><a href="#" class="menu-item" data-page="qaModeration"><i class="fas fa-comments"></i> Q&amp;A Moderation</a></li>
-                <li><a href="/store-admin.html" target="_blank" class="menu-item" style="color: #f85606;"><i class="fas fa-external-link-alt"></i> Store Admin HTML</a></li>
+                <li><a href="#" class="menu-item" onclick="event.preventDefault(); downloadStoreAdminFile();" style="color: var(--primary-color);"><i class="fas fa-download"></i> Store Admin HTML</a></li>
+                <li><a href="#" class="menu-item" onclick="event.preventDefault(); copyStoreAdminFile();" style="color: var(--gray-color);"><i class="fas fa-copy"></i> Copy Store Admin Code</a></li>
 
                 <li class="menu-header">Security</li>
                 <li><a href="#" class="menu-item" data-page="spyDetector"><i class="fas fa-user-secret"></i> Spy Detector</a></li>
@@ -677,7 +678,10 @@
                 <div id="offersPage" class="page-content hidden">
                     <div class="table-header">
                         <h3 class="table-title">Offers, Choice Bundles &amp; Campaigns</h3>
-                        <button class="btn-add" id="createOfferBtn"><i class="fas fa-plus"></i> Create Offer</button>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-secondary" style="width:auto;margin:0;" onclick="pushDemoOffers()"><i class="fas fa-magic"></i> Push Demo Offers</button>
+                            <button class="btn-add" id="createOfferBtn"><i class="fas fa-plus"></i> Create Offer</button>
+                        </div>
                     </div>
                     <div class="table-container">
                         <table>
@@ -691,7 +695,10 @@
                 <div id="vouchersPage" class="page-content hidden">
                     <div class="table-header">
                         <h3 class="table-title">Vouchers &amp; Promo Codes</h3>
-                        <button class="btn-add" id="createVoucherBtn"><i class="fas fa-plus"></i> Create Voucher</button>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-secondary" style="width:auto;margin:0;" onclick="pushDemoVouchers()"><i class="fas fa-magic"></i> Push Demo Vouchers</button>
+                            <button class="btn-add" id="createVoucherBtn"><i class="fas fa-plus"></i> Create Voucher</button>
+                        </div>
                     </div>
                     <div class="table-container">
                         <table>
@@ -939,7 +946,10 @@
                     <div class="card">
                         <div class="card-header">
                             <h3><i class="fas fa-award"></i> Marketplace Micro-Badges (Title-Prefix &amp; Overlays)</h3>
-                            <button type="button" class="btn-add" onclick="openBadgeModal()"><i class="fas fa-plus"></i> Add Badge</button>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button type="button" class="btn btn-secondary" style="width:auto;margin:0;" onclick="pushDemoBadges()"><i class="fas fa-magic"></i> Push Demo Badges</button>
+                                <button type="button" class="btn-add" onclick="openBadgeModal()"><i class="fas fa-plus"></i> Add Badge</button>
+                            </div>
                         </div>
                         <p style="font-size:12px; color:var(--gray-color); margin-bottom:12px;">Supports text pills, image/GIF URLs, SVG URLs, or raw <code>&lt;svg&gt;</code> markup rendered before product titles or on card image corners.</p>
                         <div class="table-responsive">
@@ -956,7 +966,10 @@
                     <div class="card">
                         <div class="card-header">
                             <h3><i class="fas fa-fire"></i> Campaign Events &amp; Offer Page Builder</h3>
-                            <button type="button" class="btn-add" onclick="openCampaignEventModal()"><i class="fas fa-plus"></i> Add Campaign Event</button>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button type="button" class="btn btn-secondary" style="width:auto;margin:0;" onclick="pushDemoCampaignEvents()"><i class="fas fa-magic"></i> Push Demo Events</button>
+                                <button type="button" class="btn-add" onclick="openCampaignEventModal()"><i class="fas fa-plus"></i> Add Campaign Event</button>
+                            </div>
                         </div>
                         <p style="font-size:12px; color:var(--gray-color); margin-bottom:12px;">Configure themes, countdowns, banners, category filters, and embedded sub-offer blocks for Choice, Flash Sale, Mega Sale, Brand Mall, Digital Goods, Rankings, Freebie, Free Gift, or custom <code>/event?slug=...</code> pages.</p>
                         <div class="table-responsive">
@@ -973,7 +986,10 @@
                     <div class="card">
                         <div class="card-header">
                             <h3><i class="fas fa-sliders-h"></i> Home Layout, Splash &amp; Marketplace UI Settings</h3>
-                            <button type="button" class="btn btn-primary" style="width:auto;" onclick="saveHomeAndUiBuilder()"><i class="fas fa-save"></i> Save All Builder Settings</button>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button type="button" class="btn btn-secondary" style="width:auto;margin:0;" onclick="pushDemoHomeLayout()"><i class="fas fa-magic"></i> Push Demo Home Layout</button>
+                                <button type="button" class="btn btn-primary" style="width:auto;margin:0;" onclick="saveHomeAndUiBuilder()"><i class="fas fa-save"></i> Save All Builder Settings</button>
+                            </div>
                         </div>
                         <form id="homeBuilderForm" onsubmit="event.preventDefault(); saveHomeAndUiBuilder();">
                             <h4 style="margin:12px 0 8px; border-bottom:1px solid var(--border-color); padding-bottom:4px;">Splash Campaign Poster</h4>
@@ -4134,6 +4150,338 @@
             if (!confirm('Delete this question?')) return;
             await db.collection('productQuestions').doc(qid).delete();
             loadProductQuestions();
+        };
+
+        // ---- Store Admin HTML Download & Copy Helpers ----
+        window.downloadStoreAdminFile = async function() {
+            try {
+                const res = await fetch('/store-admin.html', { cache: 'no-store' });
+                if (!res.ok) throw new Error('store-admin.html not found');
+                const html = await res.text();
+                const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = 'store-admin.html';
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (e) { alert('Download failed: ' + e.message); }
+        };
+        window.copyStoreAdminFile = async function() {
+            try {
+                const res = await fetch('/store-admin.html', { cache: 'no-store' });
+                if (!res.ok) throw new Error('store-admin.html not found');
+                const html = await res.text();
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(html);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = html; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+                    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+                }
+                alert('store-admin.html code copied to clipboard!');
+            } catch (e) { alert('Copy failed: ' + e.message); }
+        };
+
+        // ---- 1-Click Idempotent Demo Data Pushers (Site Brand Theme: #166534 / #f97316 / #0f172a) ----
+        window.pushDemoBadges = async function() {
+            if (!confirm('Push 6 demo SVG/text badges aligned to the site theme? Existing demo IDs will be updated safely without duplicates.')) return;
+            showLoader();
+            try {
+                const now = new Date().toISOString();
+                const demoBadges = [
+                    {
+                        id: 'demo_badge_choice',
+                        name: 'CHOICE',
+                        renderType: 'svg',
+                        placement: 'title_prefix',
+                        heightPx: 16,
+                        text: 'CHOICE',
+                        bgColor: '#facc15',
+                        textColor: '#0f172a',
+                        svgCode: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 18" height="16"><rect width="64" height="18" rx="4" fill="#facc15"/><text x="32" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="10" fill="#14532d">CHOICE</text></svg>',
+                        active: true, updatedAt: now
+                    },
+                    {
+                        id: 'demo_badge_mall',
+                        name: 'Mall Official',
+                        renderType: 'svg',
+                        placement: 'title_prefix',
+                        heightPx: 16,
+                        text: 'Mall',
+                        bgColor: '#166534',
+                        textColor: '#ffffff',
+                        svgCode: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 18" height="16"><rect width="46" height="18" rx="4" fill="#166534"/><text x="23" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="10" fill="#ffffff">MALL</text></svg>',
+                        active: true, updatedAt: now
+                    },
+                    {
+                        id: 'demo_badge_flash',
+                        name: 'Flash Deal',
+                        renderType: 'svg',
+                        placement: 'title_prefix',
+                        heightPx: 16,
+                        text: 'FLASH',
+                        bgColor: '#f97316',
+                        textColor: '#ffffff',
+                        svgCode: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 18" height="16"><rect width="56" height="18" rx="4" fill="#f97316"/><path d="M11 3L6 10h4l-1 5 5-7h-4l1-5z" fill="#fde047"/><text x="34" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="9.5" fill="#ffffff">FLASH</text></svg>',
+                        active: true, updatedAt: now
+                    },
+                    {
+                        id: 'demo_badge_1212',
+                        name: '12.12 Campaign',
+                        renderType: 'svg',
+                        placement: 'title_prefix',
+                        heightPx: 16,
+                        text: '12.12',
+                        bgColor: '#0f172a',
+                        textColor: '#facc15',
+                        svgCode: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 18" height="16"><rect width="48" height="18" rx="4" fill="#0f172a"/><text x="24" y="13" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="10" fill="#facc15">12.12</text></svg>',
+                        active: true, updatedAt: now
+                    },
+                    {
+                        id: 'demo_badge_free_delivery',
+                        name: 'Free Delivery',
+                        renderType: 'text',
+                        placement: 'image_bottom_left',
+                        heightPx: 16,
+                        text: 'FREE DELIVERY',
+                        bgColor: '#166534',
+                        textColor: '#ffffff',
+                        active: true, updatedAt: now
+                    },
+                    {
+                        id: 'demo_badge_voucher_max',
+                        name: 'Voucher Max',
+                        renderType: 'text',
+                        placement: 'image_top_left',
+                        heightPx: 15,
+                        text: 'VOUCHER MAX',
+                        bgColor: '#f97316',
+                        textColor: '#ffffff',
+                        active: true, updatedAt: now
+                    }
+                ];
+                const batch = db.batch();
+                demoBadges.forEach(b => {
+                    const { id, ...data } = b;
+                    batch.set(db.collection('marketplaceBadges').doc(id), data, { merge: true });
+                });
+                await batch.commit();
+                alert('6 demo badges pushed successfully!');
+            } catch (e) { alert('Demo badge push failed: ' + e.message); } finally { hideLoader(); }
+        };
+
+        window.pushDemoCampaignEvents = async function() {
+            if (!confirm('Push 8 themed demo Campaign Events (Choice, Flash Sale, Mega Sale, Brand Mall, Digital Goods, Rankings, Freebie, Free Gift)?')) return;
+            showLoader();
+            try {
+                const now = new Date().toISOString();
+                const in7Days = new Date(Date.now() + 7 * 86400000).toISOString();
+                const in2Days = new Date(Date.now() + 2 * 86400000).toISOString();
+                const demoEvents = [
+                    {
+                        id: 'demo_event_choice', slug: 'choice', title: 'Choice Deals', subtitle: 'Free shipping on 3+ items & pick a Free Gift on 5+ items!',
+                        pageType: 'choice', headerBg: '#166534', accentColor: '#f97316', themeBg: '#f8fafc', cardStyle: 'choice',
+                        promoStripText: 'Add 3+ items for Free Shipping · 5+ items unlock a Free Gift', countdownEndAt: in7Days,
+                        showVouchers: true, active: true, order: 1, embeddedBlocks: [], updatedAt: now
+                    },
+                    {
+                        id: 'demo_event_flash_sale', slug: 'flash-sale', title: 'Flash Sale', subtitle: 'Limited-time hourly drops at unbeatable prices',
+                        pageType: 'flash_sale', headerBg: '#14532d', accentColor: '#f97316', themeBg: '#f8fafc', cardStyle: 'flash_sale',
+                        promoStripText: 'Hurry! Stock sells fast during live drop hours', countdownEndAt: in2Days,
+                        showVouchers: true, active: true, order: 2,
+                        embeddedBlocks: [
+                            { id: 'under_199', type: 'mini_list', title: 'Under ৳199 Steals', subtitle: 'Quick everyday picks below ৳199', maxPrice: 199, insertAtIndex: 2, limit: 4 }
+                        ],
+                        updatedAt: now
+                    },
+                    {
+                        id: 'demo_event_mega_sale', slug: 'mega-sale', title: 'Mega Sale Festival', subtitle: 'Storewide markdowns with stackable platform vouchers',
+                        pageType: 'mega_sale', headerBg: '#0f172a', accentColor: '#166534', themeBg: '#f8fafc', cardStyle: 'mega_deal',
+                        promoStripText: 'Stack Mega Vouchers + Coins for maximum savings', countdownEndAt: in7Days,
+                        showVouchers: true, active: true, order: 3, embeddedBlocks: [], updatedAt: now
+                    },
+                    {
+                        id: 'demo_event_brand_mall', slug: 'brand-mall', title: 'Brand Mall', subtitle: '100% authentic products from verified flagship shops',
+                        pageType: 'brand_mall', headerBg: '#0f172a', accentColor: '#166534', themeBg: '#f8fafc', cardStyle: 'default',
+                        promoStripText: 'Official warranty · Easy returns · Verified sellers', showVouchers: true, active: true, order: 4, embeddedBlocks: [], updatedAt: now
+                    },
+                    {
+                        id: 'demo_event_digital_goods', slug: 'digital-goods', title: 'Digital Goods & Top-Up', subtitle: 'Instant gift cards, vouchers, and digital essentials',
+                        pageType: 'digital_goods', headerBg: '#14532d', accentColor: '#f97316', themeBg: '#f8fafc', cardStyle: 'default',
+                        promoStripText: 'Instant digital delivery straight to your account', showVouchers: false, active: true, order: 5, embeddedBlocks: [], updatedAt: now
+                    },
+                    {
+                        id: 'demo_event_rankings', slug: 'rankings', title: 'Top Rankings', subtitle: 'Most loved, best-selling, and highest-rated picks',
+                        pageType: 'rankings', headerBg: '#166534', accentColor: '#f97316', themeBg: '#f8fafc', cardStyle: 'ranking',
+                        promoStripText: 'Updated daily from verified orders & customer reviews', showVouchers: false, active: true, order: 6, embeddedBlocks: [], updatedAt: now
+                    },
+                    {
+                        id: 'demo_event_freebie', slug: 'freebie', title: 'Freebie Slash Deals', subtitle: 'Invite friends or claim special reward items down to ৳0',
+                        pageType: 'freebie', headerBg: '#14532d', accentColor: '#f97316', themeBg: '#f8fafc', cardStyle: 'compact_deal',
+                        promoStripText: 'Complete daily check-in & share to cut prices to ৳0', showVouchers: false, active: true, order: 7, embeddedBlocks: [], updatedAt: now
+                    },
+                    {
+                        id: 'demo_event_free_gift', slug: 'free-gift', title: 'Free Gift Zone', subtitle: 'Pick your complimentary gift once your Choice cart qualifies',
+                        pageType: 'free_gift', headerBg: '#166534', accentColor: '#facc15', themeBg: '#f8fafc', cardStyle: 'choice',
+                        promoStripText: 'Complimentary gift available while stock lasts', showVouchers: false, active: true, order: 8, embeddedBlocks: [], updatedAt: now
+                    }
+                ];
+                const batch = db.batch();
+                demoEvents.forEach(ev => {
+                    const { id, ...data } = ev;
+                    batch.set(db.collection('campaignEvents').doc(id), data, { merge: true });
+                });
+                await batch.commit();
+                alert('8 demo Campaign Events pushed successfully!');
+            } catch (e) { alert('Demo events push failed: ' + e.message); } finally { hideLoader(); }
+        };
+
+        window.pushDemoOffers = async function() {
+            if (!confirm('Push 4 demo Offers & Choice Bundles aligned to the site?')) return;
+            showLoader();
+            try {
+                const now = new Date().toISOString();
+                const in14Days = new Date(Date.now() + 14 * 86400000).toISOString();
+                const demoOffers = [
+                    {
+                        id: 'demo_offer_choice_bundle',
+                        title: 'Choice Buy 3 Free Shipping',
+                        subtitle: 'Pick any 3 eligible items and enjoy ৳0 delivery fee plus a Free Gift on 5 items.',
+                        offerType: 'choice_bundle', minItemsRequired: 3, freeShipping: true, discountType: 'percent', discountValue: 10,
+                        badgeText: 'CHOICE', startAt: now, endAt: in14Days, active: true, updatedAt: now
+                    },
+                    {
+                        id: 'demo_offer_flash_daily',
+                        title: 'Daily Flash Drop',
+                        subtitle: 'Up to 35% off on trending essentials before the timer runs out.',
+                        offerType: 'flash_sale', discountType: 'percent', discountValue: 35,
+                        badgeText: 'FLASH', startAt: now, endAt: in14Days, active: true, updatedAt: now
+                    },
+                    {
+                        id: 'demo_offer_spend_save',
+                        title: 'Spend ৳1500 Save ৳200',
+                        subtitle: 'Instant cart markdown automatically applied on orders above ৳1500.',
+                        offerType: 'spend_discount', minSpendAmount: 1500, discountType: 'fixed', discountValue: 200,
+                        badgeText: 'SAVE ৳200', startAt: now, endAt: in14Days, active: true, updatedAt: now
+                    },
+                    {
+                        id: 'demo_offer_free_ship_combo',
+                        title: 'Weekend Free Shipping Combo',
+                        subtitle: 'Bundle 2 or more items to unlock nationwide free shipping.',
+                        offerType: 'free_shipping_combo', minItemsRequired: 2, freeShipping: true, discountType: 'none', discountValue: 0,
+                        badgeText: 'FREE SHIP', startAt: now, endAt: in14Days, active: true, updatedAt: now
+                    }
+                ];
+                const batch = db.batch();
+                demoOffers.forEach(o => {
+                    const { id, ...data } = o;
+                    batch.set(db.collection('offers').doc(id), data, { merge: true });
+                });
+                await batch.commit();
+                alert('4 demo Offers pushed successfully!');
+            } catch (e) { alert('Demo offers push failed: ' + e.message); } finally { hideLoader(); }
+        };
+
+        window.pushDemoVouchers = async function() {
+            if (!confirm('Push 4 demo Vouchers (Platform, First Order, Free Shipping, bKash/Payment)?')) return;
+            showLoader();
+            try {
+                const now = new Date().toISOString();
+                const in30Days = new Date(Date.now() + 30 * 86400000).toISOString();
+                const demoVouchers = [
+                    {
+                        id: 'demo_voucher_mega100',
+                        code: 'MEGA100', title: '৳100 Off Mega Voucher', description: 'Valid on orders ৳999+',
+                        voucherScope: 'order', discountType: 'fixed', discountValue: 100, minOrderAmount: 999,
+                        customerEligibility: 'all', issuerType: 'platform', badgeText: 'MEGA',
+                        usageLimit: 500, usedCount: 0, totalLimit: 500, claimedCount: 12,
+                        startAt: now, endAt: in30Days, active: true, updatedAt: now
+                    },
+                    {
+                        id: 'demo_voucher_welcome15',
+                        code: 'WELCOME15', title: '15% Off First Order', description: 'Up to ৳250 off for new shoppers',
+                        voucherScope: 'order', discountType: 'percent', discountValue: 15, maxDiscount: 250, minOrderAmount: 500,
+                        customerEligibility: 'first_order', issuerType: 'platform', badgeText: 'FIRST ORDER',
+                        usageLimit: 1000, usedCount: 0, totalLimit: 1000, claimedCount: 28,
+                        startAt: now, endAt: in30Days, active: true, updatedAt: now
+                    },
+                    {
+                        id: 'demo_voucher_freeship',
+                        code: 'FREESHIP', title: 'Free Delivery Voucher', description: 'Zero shipping charge on orders ৳499+',
+                        voucherScope: 'shipping', discountType: 'free_shipping', discountValue: 0, minOrderAmount: 499,
+                        customerEligibility: 'all', issuerType: 'platform', badgeText: 'FREE SHIP',
+                        usageLimit: 500, usedCount: 0, totalLimit: 500, claimedCount: 44,
+                        startAt: now, endAt: in30Days, active: true, updatedAt: now
+                    },
+                    {
+                        id: 'demo_voucher_bkash10',
+                        code: 'BKASH10', title: '10% Cashback via bKash', description: 'Max ৳150 discount on bKash payments',
+                        voucherScope: 'payment', paymentMethod: 'bKash', discountType: 'percent', discountValue: 10, maxDiscount: 150, minOrderAmount: 600,
+                        customerEligibility: 'all', issuerType: 'wallet', bankOrWallet: 'bKash', badgeText: 'bKash',
+                        usageLimit: 300, usedCount: 0, totalLimit: 300, claimedCount: 19,
+                        startAt: now, endAt: in30Days, active: true, updatedAt: now
+                    }
+                ];
+                const batch = db.batch();
+                demoVouchers.forEach(v => {
+                    const { id, ...data } = v;
+                    batch.set(db.collection('vouchers').doc(id), data, { merge: true });
+                });
+                await batch.commit();
+                alert('4 demo Vouchers pushed successfully!');
+            } catch (e) { alert('Demo vouchers push failed: ' + e.message); } finally { hideLoader(); }
+        };
+
+        window.pushDemoHomeLayout = async function() {
+            if (!confirm('Push demo Home Layout shortcuts, trust bar, feed tabs & marketplace UI settings?')) return;
+            showLoader();
+            try {
+                const now = new Date().toISOString();
+                const homePayload = {
+                    showCoinsCard: true,
+                    shortcuts: [
+                        { id: 'choice', label: 'Choice', mediaType: 'svg', link: '/choice', badgeText: '3+ FREE' },
+                        { id: 'voucher', label: 'Vouchers', mediaType: 'svg', link: '/voucher-center', badgeText: 'SAVE' },
+                        { id: 'mall', label: 'Brand Mall', mediaType: 'svg', link: '/brand-mall' },
+                        { id: 'rankings', label: 'Rankings', mediaType: 'svg', link: '/rankings' },
+                        { id: 'digital', label: 'Digital', mediaType: 'svg', link: '/digital-goods' },
+                        { id: 'freebie', label: 'Freebie', mediaType: 'svg', link: '/freebie', badgeText: '৳0' },
+                        { id: 'shops', label: 'Shops', mediaType: 'svg', link: '/vendors' },
+                        { id: 'flash', label: 'Flash Sale', mediaType: 'svg', link: '/flash-sale', badgeText: 'LIVE' }
+                    ],
+                    trustBar: [
+                        { id: 't1', icon: 'shield', text: '100% Authentic Products', link: '/brand-mall' },
+                        { id: 't2', icon: 'truck', text: 'Fast Nationwide Delivery', link: '/choice' },
+                        { id: 't3', icon: 'rotate', text: 'Easy 7-Day Returns', link: '/support' }
+                    ],
+                    feedTabs: [
+                        { id: 'all', label: 'All Deals', filterType: 'all', value: '' },
+                        { id: 'discount', label: 'Top Discounts', filterType: 'discount', value: '' },
+                        { id: 'popular', label: 'Best Sellers', filterType: 'popular', value: '' },
+                        { id: 'new', label: 'New Arrivals', filterType: 'new', value: '' }
+                    ],
+                    gridPosterCards: [
+                        { id: 'poster_choice', title: 'Choice Bundles', subtitle: 'Free shipping on 3+ items & free gift on 5+', link: '/choice', bgColor: '#166534', insertAtIndex: 4 },
+                        { id: 'poster_vouchers', title: 'Mega Vouchers', subtitle: 'Stack bKash & shipping coupons', link: '/voucher-center', bgColor: '#0f172a', insertAtIndex: 10 }
+                    ],
+                    updatedAt: now
+                };
+                const uiPayload = {
+                    choiceFreeShippingMinItems: 3,
+                    choiceFreeGiftMinItems: 5,
+                    legalVersionText: 'v1.0.0',
+                    dbidNumber: 'DBID-2026-001',
+                    mobileBottomNavEnabled: true,
+                    searchDiscoveryKeywords: ['earbuds', 'smartwatch', 'panjabi', 'charger', 'skincare', 'bag'],
+                    updatedAt: now
+                };
+                await Promise.all([
+                    db.collection('settings').doc('homeLayout').set(homePayload, { merge: true }),
+                    db.collection('settings').doc('marketplaceUi').set(uiPayload, { merge: true })
+                ]);
+                await loadHomeAndUiBuilder();
+                alert('Demo Home Layout & UI settings pushed successfully!');
+            } catch (e) { alert('Demo home layout push failed: ' + e.message); } finally { hideLoader(); }
         };
     </script>
 </body>
