@@ -212,7 +212,7 @@
         .wheel-picker-scroll::-webkit-scrollbar { display: none; }
         .wheel-picker-scroll { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
     <script>
         const cachedThemePrimary = localStorage.getItem('adminThemePrimary');
@@ -1343,7 +1343,7 @@
                     <div class="form-row">
                         <div class="form-group"><label for="productBrand">Brand</label><input type="text" id="productBrand" class="form-control" placeholder="e.g. Samsung / No Brand"></div>
                         <div class="form-group"><label for="productWarranty">Warranty</label><input type="text" id="productWarranty" class="form-control" placeholder="e.g. 1 Year Brand Warranty"></div>
-                        <div class="form-group"><label for="productShippedFrom">Shipped From</label><input type="text" id="productShippedFrom" class="form-control" placeholder="Dhaka / Overseas"></div>
+                        <div class="form-group"><label for="productShippedFrom">Shipped From (District)</label><select id="productShippedFrom" class="form-control"><option value="">Select District...</option></select></div>
                     </div>
                     <div class="form-row">
                         <div class="form-group"><label for="productRankingLabel">Ranking Label (e.g. #1 Best Seller)</label><input type="text" id="productRankingLabel" class="form-control"></div>
@@ -3836,12 +3836,21 @@
                 }
                 const docSnap = await db.collection('settings').doc('general').get();
                 const apiKey = docSnap.exists ? (docSnap.data().uploadApiKey || '') : '';
-                if (!apiKey) return alert('Add Upload API Key in General Settings.');
+                if (!apiKey) {
+                    const dataUrl = await compressImageToDataUrl(file, 960, 0.82);
+                    currentUploadTarget.value = dataUrl;
+                    currentUploadTarget.dispatchEvent(new Event('input', { bubbles: true }));
+                    if (window.updatePreview) updatePreview(currentUploadTarget);
+                    return;
+                }
                 const fd = new FormData(); fd.append('image', file);
                 const res = await fetch(`https://api.imgbb.com/1/upload?key=${apiKey}`, { method:'POST', body:fd });
                 const result = await res.json();
-                if (result.success) { currentUploadTarget.value = result.data.url; updatePreview(currentUploadTarget); }
-                else alert('Upload Failed');
+                if (result.success) {
+                    currentUploadTarget.value = result.data.url;
+                    currentUploadTarget.dispatchEvent(new Event('input', { bubbles: true }));
+                    if (window.updatePreview) updatePreview(currentUploadTarget);
+                } else alert('Upload Failed');
             } catch(err) { alert(err.message); } finally { hiddenFileInput.value=''; hideLoader(); }
         });
 
@@ -4483,6 +4492,128 @@
                 alert('Demo Home Layout & UI settings pushed successfully!');
             } catch (e) { alert('Demo home layout push failed: ' + e.message); } finally { hideLoader(); }
         };
+
+        // ── Universal Image Compress Fallback + Live Preview & Upload Enhancer + 64-District Select ──
+        async function compressImageToDataUrl(file, maxDim = 960, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Could not read file'));
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onerror = () => resolve(reader.result);
+                    img.onload = () => {
+                        let w = img.width, h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            const ratio = Math.min(maxDim / w, maxDim / h);
+                            w = Math.round(w * ratio); h = Math.round(h * ratio);
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w; canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/webp', quality));
+                    };
+                    img.src = reader.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function resolvePreviewSrc(raw) {
+            const val = (raw || '').trim();
+            if (!val) return '';
+            const lower = val.toLowerCase();
+            const sIdx = lower.indexOf('<svg');
+            const eIdx = lower.lastIndexOf('</svg>');
+            if (sIdx !== -1 && eIdx > sIdx) {
+                let svgMarkup = val.slice(sIdx, eIdx + 6).trim();
+                if (!/\bxmlns\s*=/i.test(svgMarkup)) svgMarkup = svgMarkup.replace(/^<svg/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+            }
+            return val;
+        }
+
+        function populateAdminDistrictSelect() {
+            const sel = document.getElementById('productShippedFrom');
+            if (!sel || sel.tagName !== 'SELECT') return;
+            const prev = sel.value;
+            const dists = (typeof BD_64_DISTRICTS !== 'undefined' ? BD_64_DISTRICTS.map(d => d.name) : ['Dhaka', 'Chattogram', 'Rajshahi', 'Khulna', 'Sylhet', 'Barishal', 'Rangpur', 'Mymensingh']);
+            sel.innerHTML = '<option value="">Select District...</option>' +
+                dists.map(d => `<option value="${d.replace(/"/g,'&quot;')}">${d}</option>`).join('') +
+                '<option value="Overseas">Overseas</option>';
+            if (prev) sel.value = prev;
+        }
+
+        function attachAutoPreviewAndUpload() {
+            const explicitIds = ['logoUrl','faviconUrl','ogImageUrl','loaderIconUrl','hbSplashUrl','hbMidBannerUrl','hbDigitalTileUrl','hbFloatUrl','hoAgencyLogo','categoryImage','bgMediaUrl','ceHeroBanner','ceMidBanner','ceFloatUrl','popUpBannerLogo','gatewayLogo'];
+            const allInputs = Array.from(document.querySelectorAll('input[type="text"], input[type="url"]'));
+            allInputs.forEach(inp => {
+                const id = inp.id || '';
+                const ph = (inp.placeholder || '').toLowerCase();
+                const isTarget = explicitIds.includes(id) ||
+                    /(logo|banner|favicon|thumb|image|img|mediaurl|splashurl|floaturl|tileurl)/i.test(id + ' ' + inp.className) ||
+                    (/https?:\/\/.*\.(png|jpg|svg|webp|gif)/i.test(ph));
+                const isExcluded = /(baseurl|link|redirect|tracking|policy|youtube|video|api|folder|webhook)/i.test(id) && !explicitIds.includes(id);
+                if (!isTarget || isExcluded) return;
+                if (inp.dataset.autoEnhanced === '1') {
+                    const thumb = inp.parentElement?.querySelector('.auto-img-thumb') || inp.closest('.upload-wrapper')?.querySelector('.img-preview');
+                    if (thumb) {
+                        const src = resolvePreviewSrc(inp.value);
+                        if (src && thumb.src !== src) { thumb.src = src; thumb.style.display = 'inline-block'; }
+                        else if (!src) { thumb.style.display = 'none'; }
+                    }
+                    return;
+                }
+                inp.dataset.autoEnhanced = '1';
+
+                let wrap = inp.closest('.upload-wrapper');
+                if (!wrap) {
+                    const row = document.createElement('div');
+                    row.className = 'upload-wrapper';
+                    row.style.cssText = 'display:flex;align-items:center;gap:6px;width:100%;';
+                    inp.parentNode.insertBefore(row, inp);
+                    row.appendChild(inp);
+                    inp.style.flex = '1';
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'btn btn-secondary';
+                    btn.style.cssText = 'margin:0;width:auto;padding:8px 10px;flex-shrink:0;';
+                    btn.title = 'Upload Image / SVG';
+                    btn.innerHTML = '<i class="fas fa-upload"></i>';
+                    btn.onclick = function() { window.triggerUpload(btn); };
+                    row.appendChild(btn);
+                    wrap = row;
+                }
+
+                // Ensure live thumbnail preview right next to the input row
+                let preview = wrap.querySelector('.img-preview, .auto-img-thumb');
+                if (!preview) {
+                    preview = document.createElement('img');
+                    preview.className = 'auto-img-thumb img-preview';
+                    preview.style.cssText = 'width:40px;height:40px;object-fit:contain;border-radius:6px;border:1px solid #cbd5e1;background:#fff;padding:2px;flex-shrink:0;display:none;';
+                    preview.onerror = function() { this.style.display = 'none'; };
+                    wrap.appendChild(preview);
+                }
+                const syncThumb = () => {
+                    const src = resolvePreviewSrc(inp.value);
+                    if (src) { preview.src = src; preview.style.display = 'inline-block'; }
+                    else { preview.removeAttribute('src'); preview.style.display = 'none'; }
+                };
+                inp.addEventListener('input', syncThumb);
+                inp.addEventListener('change', syncThumb);
+                syncThumb();
+            });
+        }
+
+        const origOpenModal = window.openModal || (typeof openModal === 'function' ? openModal : null);
+        if (origOpenModal) {
+            window.openModal = function(id) { origOpenModal(id); setTimeout(attachAutoPreviewAndUpload, 80); };
+        }
+        window.addEventListener('DOMContentLoaded', () => {
+            populateAdminDistrictSelect();
+            attachAutoPreviewAndUpload();
+            setInterval(attachAutoPreviewAndUpload, 1200);
+        });
+        setTimeout(() => { populateAdminDistrictSelect(); attachAutoPreviewAndUpload(); }, 300);
     </script>
 </body>
 </html>
