@@ -273,12 +273,20 @@
                 <li><a href="#" class="menu-item" data-page="returns"><i class="fas fa-undo"></i> Returns & Refunds</a></li>
                 <li><a href="#" class="menu-item" data-page="cancelReasons"><i class="fas fa-ban"></i> Cancel Reasons</a></li>
                 <li><a href="#" class="menu-item" data-page="customers"><i class="fas fa-users"></i> Customers</a></li>
+                <li><a href="#" class="menu-item" data-page="sellers"><i class="fas fa-store"></i> Sellers &amp; Vendors</a></li>
 
                 <li class="menu-header">Promotions</li>
                 <li><a href="#" class="menu-item" data-page="offers"><i class="fas fa-tags"></i> Offers &amp; Choice</a></li>
                 <li><a href="#" class="menu-item" data-page="vouchers"><i class="fas fa-ticket-alt"></i> Vouchers</a></li>
                 <li><a href="#" class="menu-item" data-page="rewards"><i class="fas fa-coins"></i> Coins &amp; Rewards</a></li>
                 <li><a href="#" class="menu-item" data-page="popup"><i class="fas fa-bullhorn"></i> Pop Ups</a></li>
+
+                <li class="menu-header">Marketplace Builder</li>
+                <li><a href="#" class="menu-item" data-page="badges"><i class="fas fa-award"></i> Badges Manager</a></li>
+                <li><a href="#" class="menu-item" data-page="campaignEvents"><i class="fas fa-fire"></i> Campaign Events</a></li>
+                <li><a href="#" class="menu-item" data-page="homeBuilder"><i class="fas fa-sliders-h"></i> Home &amp; UI Builder</a></li>
+                <li><a href="#" class="menu-item" data-page="qaModeration"><i class="fas fa-comments"></i> Q&amp;A Moderation</a></li>
+                <li><a href="/store-admin.html" target="_blank" class="menu-item" style="color: #f85606;"><i class="fas fa-external-link-alt"></i> Store Admin HTML</a></li>
 
                 <li class="menu-header">Security</li>
                 <li><a href="#" class="menu-item" data-page="spyDetector"><i class="fas fa-user-secret"></i> Spy Detector</a></li>
@@ -355,7 +363,15 @@
                     <div class="table-header">
                         <h3 class="table-title">Products Inventory</h3>
                         <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                            <input type="text" id="productSearchById" class="form-control" placeholder="Search by PID / Variant..." style="width: 240px;">
+                            <select id="productApprovalFilter" class="form-control" style="width: 190px;" onchange="populateProductsTable()">
+                                <option value="all">All Listings</option>
+                                <option value="pending">Pending Vendor Review</option>
+                                <option value="approved">Approved Only</option>
+                                <option value="rejected">Rejected Only</option>
+                                <option value="vendor">All Vendor Items</option>
+                                <option value="official">Official Store Only</option>
+                            </select>
+                            <input type="text" id="productSearchById" class="form-control" placeholder="Search by PID / Title / Seller..." style="width: 240px;">
                             <button class="btn-add" id="addProductBtn"><i class="fas fa-plus"></i> Add Product</button>
                         </div>
                     </div>
@@ -592,6 +608,67 @@
                         <table>
                             <thead><tr><th>Customer ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Total Spent</th><th>Actions</th></tr></thead>
                             <tbody id="customersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Multi-Vendor Sellers & Marketplace Moderation Page -->
+                <div id="sellersPage" class="page-content hidden">
+                    <div class="form-section">
+                        <h3 class="table-title" style="margin-bottom: 14px;">Multi-Vendor Marketplace Settings</h3>
+                        <form id="marketplaceSettingsForm">
+                            <div style="display:flex; flex-wrap:wrap; gap:18px; margin-bottom:14px; background:var(--light-gray); padding:12px; border:1px solid var(--border-color);">
+                                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:bold;">
+                                    <label class="switch" style="margin-right:4px;"><input type="checkbox" id="mpSellersEnabled" checked><span class="slider"></span></label>
+                                    Allow Seller Registrations
+                                </label>
+                                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:bold;">
+                                    <label class="switch" style="margin-right:4px;"><input type="checkbox" id="mpAutoApproveSellers"><span class="slider"></span></label>
+                                    Auto-Approve New Sellers
+                                </label>
+                                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:bold;">
+                                    <label class="switch" style="margin-right:4px;"><input type="checkbox" id="mpAutoApproveProducts"><span class="slider"></span></label>
+                                    Auto-Approve Vendor Products
+                                </label>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Default Marketplace Commission (%)</label>
+                                    <input type="number" id="mpCommissionPercent" class="form-control" value="5" min="0" max="50" step="0.5">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width:auto;"><i class="fas fa-save"></i> Save Marketplace Settings</button>
+                        </form>
+                    </div>
+
+                    <div class="table-header">
+                        <h3 class="table-title">Registered Sellers &amp; Merchants</h3>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                            <input type="text" id="sellerSearchInput" class="form-control" placeholder="Search shop name, email, phone..." style="width:240px;" oninput="populateSellersTable()">
+                        </div>
+                    </div>
+
+                    <div class="order-tabs" id="sellerStatusTabs">
+                        <button class="tab-btn active" onclick="switchSellerTab('all', this)">All Sellers</button>
+                        <button class="tab-btn" onclick="switchSellerTab('pending', this)">Pending Review</button>
+                        <button class="tab-btn" onclick="switchSellerTab('approved', this)">Approved</button>
+                        <button class="tab-btn" onclick="switchSellerTab('rejected', this)">Rejected</button>
+                        <button class="tab-btn" onclick="switchSellerTab('suspended', this)">Suspended</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Shop &amp; Category</th>
+                                    <th>Owner &amp; Contact</th>
+                                    <th>Location</th>
+                                    <th>Payout</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sellersTable"></tbody>
                         </table>
                     </div>
                 </div>
@@ -854,6 +931,114 @@
                             </div>
                             <button type="submit" class="btn btn-primary" style="width: auto;">Save Slides & Socials</button>
                         </form>
+                    </div>
+                </div>
+
+                <!-- Badges Manager Page -->
+                <div id="badgesPage" class="page-content hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-award"></i> Marketplace Micro-Badges (Title-Prefix &amp; Overlays)</h3>
+                            <button type="button" class="btn-add" onclick="openBadgeModal()"><i class="fas fa-plus"></i> Add Badge</button>
+                        </div>
+                        <p style="font-size:12px; color:var(--gray-color); margin-bottom:12px;">Supports text pills, image/GIF URLs, SVG URLs, or raw <code>&lt;svg&gt;</code> markup rendered before product titles or on card image corners.</p>
+                        <div class="table-responsive">
+                            <table>
+                                <thead><tr><th>Preview</th><th>Name</th><th>Type</th><th>Placement</th><th>Status</th><th>Actions</th></tr></thead>
+                                <tbody id="badgesTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Campaign Events & Page Builder Page -->
+                <div id="campaignEventsPage" class="page-content hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-fire"></i> Campaign Events &amp; Offer Page Builder</h3>
+                            <button type="button" class="btn-add" onclick="openCampaignEventModal()"><i class="fas fa-plus"></i> Add Campaign Event</button>
+                        </div>
+                        <p style="font-size:12px; color:var(--gray-color); margin-bottom:12px;">Configure themes, countdowns, banners, category filters, and embedded sub-offer blocks for Choice, Flash Sale, Mega Sale, Brand Mall, Digital Goods, Rankings, Freebie, Free Gift, or custom <code>/event?slug=...</code> pages.</p>
+                        <div class="table-responsive">
+                            <table>
+                                <thead><tr><th>Title</th><th>Slug / Route</th><th>Page Type</th><th>Theme</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
+                                <tbody id="campaignEventsTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Home & UI Builder Page -->
+                <div id="homeBuilderPage" class="page-content hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-sliders-h"></i> Home Layout, Splash &amp; Marketplace UI Settings</h3>
+                            <button type="button" class="btn btn-primary" style="width:auto;" onclick="saveHomeAndUiBuilder()"><i class="fas fa-save"></i> Save All Builder Settings</button>
+                        </div>
+                        <form id="homeBuilderForm" onsubmit="event.preventDefault(); saveHomeAndUiBuilder();">
+                            <h4 style="margin:12px 0 8px; border-bottom:1px solid var(--border-color); padding-bottom:4px;">Splash Campaign Poster</h4>
+                            <div class="form-row">
+                                <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="hbSplashEnabled"> Enable Fullscreen Splash Poster</label></div>
+                                <div class="form-group"><label>Frequency</label><select id="hbSplashFreq" class="form-control"><option value="session">Once per session</option><option value="daily">Once per day</option><option value="always">Every home visit</option></select></div>
+                                <div class="form-group"><label>Media Type</label><select id="hbSplashType" class="form-control"><option value="image">Image / GIF / SVG URL</option><option value="svg">Raw SVG Code</option></select></div>
+                                <div class="form-group"><label>Countdown Seconds</label><input type="number" id="hbSplashCountdown" class="form-control" min="0" value="5"></div>
+                                <div class="form-group"><label>Splash Title</label><input type="text" id="hbSplashTitle" class="form-control" placeholder="12.12 Mega Sale"></div>
+                                <div class="form-group"><label>Target Link</label><input type="text" id="hbSplashLink" class="form-control" placeholder="/flash-sale"></div>
+                                <div class="form-full form-group"><label>Splash Media URL</label><input type="text" id="hbSplashUrl" class="form-control" placeholder="https://..."></div>
+                                <div class="form-full form-group"><label>Splash Raw SVG Code (optional)</label><textarea id="hbSplashSvg" class="form-control" rows="2" placeholder="<svg>...</svg>"></textarea></div>
+                            </div>
+
+                            <h4 style="margin:16px 0 8px; border-bottom:1px solid var(--border-color); padding-bottom:4px;">Home Banners &amp; Floating Promo</h4>
+                            <div class="form-row">
+                                <div class="form-group"><label>Mid Banner Image/GIF URL</label><input type="text" id="hbMidBannerUrl" class="form-control" placeholder="https://..."></div>
+                                <div class="form-group"><label>Mid Banner Link</label><input type="text" id="hbMidBannerLink" class="form-control" placeholder="/mega-sale"></div>
+                                <div class="form-group"><label>Right Digital Goods Tile URL</label><input type="text" id="hbDigitalTileUrl" class="form-control" placeholder="https://..."></div>
+                                <div class="form-group"><label>Digital Tile Link</label><input type="text" id="hbDigitalTileLink" class="form-control" placeholder="/digital-goods"></div>
+                                <div class="form-group"><label>Floating Corner Promo URL</label><input type="text" id="hbFloatUrl" class="form-control" placeholder="https://..."></div>
+                                <div class="form-group"><label>Floating Corner Promo Link</label><input type="text" id="hbFloatLink" class="form-control" placeholder="/freebie"></div>
+                            </div>
+
+                            <h4 style="margin:16px 0 8px; border-bottom:1px solid var(--border-color); padding-bottom:4px;">Choice Rules, Search &amp; Marketplace UI</h4>
+                            <div class="form-row">
+                                <div class="form-group"><label>Choice Free Shipping Min Items</label><input type="number" id="uiChoiceFreeShip" class="form-control" min="1" value="3"></div>
+                                <div class="form-group"><label>Choice Free Gift Min Items</label><input type="number" id="uiChoiceFreeGift" class="form-control" min="1" value="5"></div>
+                                <div class="form-group"><label>Legal Version Text</label><input type="text" id="uiLegalVersion" class="form-control" placeholder="v9.42.3"></div>
+                                <div class="form-group"><label>DBID Registration ID</label><input type="text" id="uiDbid" class="form-control" placeholder="304903094"></div>
+                                <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="uiMobileNav" checked> Show Mobile Bottom Navigation Bar</label></div>
+                                <div class="form-group"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="hbShowCoinsCard" checked> Show Coins Card on Home Shortcuts</label></div>
+                                <div class="form-full form-group"><label>Search Discovery Keywords (comma separated)</label><input type="text" id="uiSearchDiscovery" class="form-control" placeholder="earbuds, smartwatch, panjabi, charger"></div>
+                            </div>
+
+                            <h4 style="margin:16px 0 8px; border-bottom:1px solid var(--border-color); padding-bottom:4px;">Advanced Layout JSON (Shortcuts, Trust Bar, Feed Tabs, Grid Poster Cards)</h4>
+                            <div class="form-group">
+                                <label>Home Shortcuts JSON (array of <code>{id, label, mediaType, mediaUrl, iconClass, badgeText, link, bgColor}</code>)</label>
+                                <textarea id="hbShortcutsJson" class="form-control" rows="5" style="font-family:monospace; font-size:12px;"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Trust Bar Items JSON (array of <code>{id, icon, text, link}</code>)</label>
+                                <textarea id="hbTrustBarJson" class="form-control" rows="3" style="font-family:monospace; font-size:12px;"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Feed Filter Tabs JSON (array of <code>{id, label, filterType, value}</code>)</label>
+                                <textarea id="hbFeedTabsJson" class="form-control" rows="3" style="font-family:monospace; font-size:12px;"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Embedded Grid Poster Cards JSON (array of <code>{id, title, subtitle, imageUrl, link, bgColor, insertAtIndex}</code>)</label>
+                                <textarea id="hbGridPostersJson" class="form-control" rows="3" style="font-family:monospace; font-size:12px;"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width:auto;"><i class="fas fa-save"></i> Save All Builder Settings</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Q&A Moderation Page -->
+                <div id="qaModerationPage" class="page-content hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-comments"></i> Customer Q&amp;A Moderation</h3>
+                            <button type="button" class="btn btn-secondary" style="width:auto; margin:0;" onclick="loadProductQuestions()"><i class="fas fa-sync"></i> Refresh</button>
+                        </div>
+                        <div id="qaModerationList"></div>
                     </div>
                 </div>
             </div>
@@ -1137,6 +1322,37 @@
                     </div>
                 </div>
 
+                <div class="form-full" style="border:1px solid var(--border-color); padding:12px; background:var(--light-gray); margin-bottom:12px;">
+                    <strong style="display:block; margin-bottom:8px;">Marketplace Card, Badges &amp; Specs</strong>
+                    <div class="form-row">
+                        <div class="form-group"><label for="productBrand">Brand</label><input type="text" id="productBrand" class="form-control" placeholder="e.g. Samsung / No Brand"></div>
+                        <div class="form-group"><label for="productWarranty">Warranty</label><input type="text" id="productWarranty" class="form-control" placeholder="e.g. 1 Year Brand Warranty"></div>
+                        <div class="form-group"><label for="productShippedFrom">Shipped From</label><input type="text" id="productShippedFrom" class="form-control" placeholder="Dhaka / Overseas"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="productRankingLabel">Ranking Label (e.g. #1 Best Seller)</label><input type="text" id="productRankingLabel" class="form-control"></div>
+                        <div class="form-group"><label for="productCardPromoText">Card Promo Strip Text</label><input type="text" id="productCardPromoText" class="form-control" placeholder="e.g. Free gift on 3+"></div>
+                        <div class="form-group"><label for="productCoinsDiscountPct">Coins Extra Discount (%)</label><input type="number" id="productCoinsDiscountPct" class="form-control" min="0" max="90" placeholder="0"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="productHighlights">Highlights (one per line)</label>
+                        <textarea id="productHighlights" class="form-control" rows="2" placeholder="100% Authentic&#10;Fast Shipping"></textarea>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:14px; margin:8px 0;">
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="productIsMall"> Official Mall</label>
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="productIsChoice"> Choice Item</label>
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="productIsFreeDelivery"> Free Delivery</label>
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="productHasVoucherMax"> Voucher Max</label>
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="productIsDigitalGood"> Digital Good</label>
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="productFreeGiftEligible"> Free Gift Eligible</label>
+                        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="productFreebieEligible"> Freebie Eligible</label>
+                    </div>
+                    <div class="form-group">
+                        <label>Inline Micro-Badges (from Badges Manager)</label>
+                        <div id="productBadgesContainer" style="display:flex; flex-wrap:wrap; gap:10px; padding:8px; background:var(--light-color); border:1px solid var(--border-color);"></div>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label for="productStatus">Status</label>
                     <select id="productStatus" class="form-control" required><option value="Active">Active</option><option value="Inactive">Inactive</option><option value="Out of Stock">Out of Stock</option></select>
@@ -1315,6 +1531,22 @@
                     </div>
                 </div>
                 <div class="form-row">
+                    <div class="form-group"><label for="vcSubtitle">Subtitle (Ticket Description)</label><input type="text" id="vcSubtitle" class="form-control" placeholder="e.g. Save on bKash orders above ৳500"></div>
+                    <div class="form-group"><label for="vcBadgeText">Ticket Badge Text</label><input type="text" id="vcBadgeText" class="form-control" placeholder="e.g. MEGA / FAST"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vcIssuerType">Issuer Type</label>
+                        <select id="vcIssuerType" class="form-control">
+                            <option value="platform">Platform / Admin</option>
+                            <option value="seller">Seller / Store</option>
+                            <option value="bank">Bank / Wallet</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label for="vcBankOrWallet">Bank / Wallet Label</label><input type="text" id="vcBankOrWallet" class="form-control" placeholder="e.g. bKash / Visa"></div>
+                    <div class="form-group"><label for="vcColorTheme">Ticket Color Theme</label><select id="vcColorTheme" class="form-control"><option value="orange">Orange</option><option value="red">Red / Mega</option><option value="teal">Teal / Shipping</option><option value="pink">Pink / Payment</option><option value="purple">Purple</option></select></div>
+                </div>
+                <div class="form-row">
                     <div class="form-group"><label for="vcStartAt">Valid From (Date &amp; Time)</label><input type="datetime-local" id="vcStartAt" class="form-control"></div>
                     <div class="form-group"><label for="vcEndAt">Valid Until (Date &amp; Time)</label><input type="datetime-local" id="vcEndAt" class="form-control"></div>
                 </div>
@@ -1326,6 +1558,88 @@
                 <div style="display:flex; gap:10px;">
                     <button type="submit" class="btn btn-primary">Save Voucher</button>
                     <button type="button" class="btn btn-secondary" onclick="closeModal('voucherModal')" style="margin-top:0;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Marketplace Badge Modal -->
+    <div id="badgeModal" class="modal">
+        <div class="modal-content" style="max-width:560px;">
+            <button class="close-modal-btn" onclick="closeModal('badgeModal')"><i class="fas fa-times"></i></button>
+            <h3 id="badgeModalTitle" style="margin-bottom:14px;">Add Marketplace Badge</h3>
+            <form id="badgeForm" onsubmit="event.preventDefault(); saveBadge();">
+                <input type="hidden" id="editBadgeId">
+                <div class="form-row">
+                    <div class="form-group"><label>Badge Name *</label><input type="text" id="bgName" class="form-control" required placeholder="e.g. Choice Gold"></div>
+                    <div class="form-group"><label>Render Type</label><select id="bgRenderType" class="form-control"><option value="text">Text Pill</option><option value="image">Image URL</option><option value="gif">GIF URL</option><option value="svg">SVG Markup / URL</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Placement</label><select id="bgPlacement" class="form-control"><option value="title_prefix">Before Product Title</option><option value="image_bottom_left">Image Bottom Left</option><option value="image_top_left">Image Top Left</option><option value="image_bottom_right">Image Bottom Right</option><option value="promo_strip">Promo Strip</option></select></div>
+                    <div class="form-group"><label>Height (px)</label><input type="number" id="bgHeightPx" class="form-control" min="10" max="48" value="15"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Badge Text (for text pill)</label><input type="text" id="bgText" class="form-control" placeholder="12.12 / CHOICE"></div>
+                    <div class="form-group"><label>BG Color</label><input type="color" id="bgColor" class="form-control" value="#f85606" style="height:38px;padding:2px;"></div>
+                    <div class="form-group"><label>Text Color</label><input type="color" id="bgTextColor" class="form-control" value="#ffffff" style="height:38px;padding:2px;"></div>
+                </div>
+                <div class="form-group"><label>Media URL (Image / GIF / SVG URL)</label><input type="text" id="bgMediaUrl" class="form-control" placeholder="https://..."></div>
+                <div class="form-group"><label>Raw SVG Markup (optional)</label><textarea id="bgSvgCode" class="form-control" rows="2" placeholder="<svg>...</svg>"></textarea></div>
+                <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer;"><input type="checkbox" id="bgActive" checked> <strong>Active</strong></label>
+                <div style="display:flex;gap:10px;">
+                    <button type="submit" class="btn btn-primary">Save Badge</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('badgeModal')" style="margin-top:0;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Campaign Event Modal -->
+    <div id="campaignEventModal" class="modal">
+        <div class="modal-content" style="max-width:720px;">
+            <button class="close-modal-btn" onclick="closeModal('campaignEventModal')"><i class="fas fa-times"></i></button>
+            <h3 id="campaignEventModalTitle" style="margin-bottom:14px;">Add Campaign Event Page</h3>
+            <form id="campaignEventForm" onsubmit="event.preventDefault(); saveCampaignEvent();">
+                <input type="hidden" id="editCampaignEventId">
+                <div class="form-row">
+                    <div class="form-group"><label>Event Title *</label><input type="text" id="ceTitle" class="form-control" required placeholder="e.g. Flash Sale 12.12"></div>
+                    <div class="form-group"><label>Slug *</label><input type="text" id="ceSlug" class="form-control" required placeholder="e.g. flash-sale"></div>
+                    <div class="form-group"><label>Page Type</label><select id="cePageType" class="form-control"><option value="custom">Custom Event</option><option value="choice">Choice</option><option value="flash_sale">Flash Sale</option><option value="mega_sale">Mega Sale</option><option value="brand_mall">Brand Mall</option><option value="digital_goods">Digital Goods</option><option value="rankings">Top Rankings</option><option value="freebie">Freebie</option><option value="free_gift">Free Gift</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Subtitle</label><input type="text" id="ceSubtitle" class="form-control" placeholder="Up to 70% OFF"></div>
+                    <div class="form-group"><label>Promo Strip Text</label><input type="text" id="cePromoStrip" class="form-control" placeholder="Limited time offer"></div>
+                    <div class="form-group"><label>Order</label><input type="number" id="ceOrder" class="form-control" value="1"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Header BG</label><input type="color" id="ceHeaderBg" class="form-control" value="#f85606" style="height:38px;padding:2px;"></div>
+                    <div class="form-group"><label>Accent Color</label><input type="color" id="ceAccentColor" class="form-control" value="#ff6b2b" style="height:38px;padding:2px;"></div>
+                    <div class="form-group"><label>Theme BG</label><input type="color" id="ceThemeBg" class="form-control" value="#fff5f0" style="height:38px;padding:2px;"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Card Style</label><select id="ceCardStyle" class="form-control"><option value="default">Default</option><option value="flash_sale">Flash Sale</option><option value="mega_deal">Mega Deal</option><option value="choice">Choice</option><option value="coins">Coins</option><option value="ranking">Ranking</option></select></div>
+                    <div class="form-group"><label>Category Filter (optional)</label><input type="text" id="ceCategoryFilter" class="form-control"></div>
+                    <div class="form-group"><label>Countdown End (Date/Time)</label><input type="datetime-local" id="ceCountdownEnd" class="form-control"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Hero Banner URL</label><input type="text" id="ceHeroBanner" class="form-control" placeholder="https://..."></div>
+                    <div class="form-group"><label>Mid Banner URL</label><input type="text" id="ceMidBanner" class="form-control" placeholder="https://..."></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Floating Widget URL</label><input type="text" id="ceFloatUrl" class="form-control" placeholder="https://..."></div>
+                    <div class="form-group"><label>Floating Widget Link</label><input type="text" id="ceFloatLink" class="form-control" placeholder="/free-gift"></div>
+                </div>
+                <div class="form-group">
+                    <label>Embedded Offer Blocks JSON (e.g. Under ৳199 mini-list or poster cards)</label>
+                    <textarea id="ceEmbeddedJson" class="form-control" rows="4" style="font-family:monospace;font-size:12px;" placeholder='[{"id":"u199","type":"mini_list_offer","title":"Under ৳199","maxPrice":199,"insertAtIndex":2,"bgColor":"#6d28d9","link":"/flash-sale"}]'></textarea>
+                </div>
+                <div style="display:flex;gap:18px;margin-bottom:12px;">
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="ceShowVouchers" checked> Show Vouchers</label>
+                    <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="ceActive" checked> Active</label>
+                </div>
+                <div style="display:flex;gap:10px;">
+                    <button type="submit" class="btn btn-primary">Save Campaign Event</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('campaignEventModal')" style="margin-top:0;">Cancel</button>
                 </div>
             </form>
         </div>
@@ -1618,7 +1932,9 @@
         let activeUpazilaDistrict = null;
 
         let adminProducts = [], adminCategories = [], adminOrders = [], adminReturns = [],
-            adminReturnReasons = [], adminCancelReasons = [], adminCustomers = [],
+            adminReturnReasons = [], adminCancelReasons = [], adminCustomers = [], adminSellers = [],
+            adminMarketplaceSettings = { sellersEnabled:true, autoApproveSellers:false, autoApproveProducts:false, defaultCommissionPercent:5 },
+            currentSellerFilter = 'all',
             adminOffers = [], adminVouchers = [], adminRewardEvents = [],
             adminRewardsSettings = { coinsEnabled:true, coinValueBdt:1, maxRedeemPercent:50, referralReferrerCoins:50, referralRefereeCoins:25, dailyLoginCoins:5, streakBonusCoins:20, defaultProductCoinReward:0 },
             adminSelectedOfferProductIds = [],
@@ -2059,7 +2375,7 @@
             closeSidebarBtn.addEventListener('click', () => sidebar.classList.remove('active'));
             menuItems.forEach(item => {
                 item.addEventListener('click', function(e) {
-                    if (this.id === 'logoutBtn') return;
+                    if (this.id === 'logoutBtn' || !this.getAttribute('data-page')) return;
                     e.preventDefault(); navigateToPage(this.getAttribute('data-page'));
                 });
             });
@@ -2083,6 +2399,7 @@
                 document.getElementById('returnRefundToggle').checked = false; toggleReturnRefund();
                 document.getElementById('orderCancellationToggle').checked = false; toggleOrderCancellation();
                 document.getElementById('deliveryMinDays').value = '1'; document.getElementById('deliveryMaxDays').value = '3';
+                renderProductBadgeCheckboxes([]);
                 renderProductGateways(null); openModal('productModal');
             });
             document.getElementById('addCategoryBtn').addEventListener('click', () => {
@@ -2148,6 +2465,8 @@
             document.getElementById('voucherForm').addEventListener('submit', handleVoucherSubmit);
             document.getElementById('rewardsSettingsForm').addEventListener('submit', saveRewardsSettings);
             document.getElementById('rewardEventForm').addEventListener('submit', handleRewardEventSubmit);
+            const mpForm = document.getElementById('marketplaceSettingsForm');
+            if (mpForm) mpForm.addEventListener('submit', saveMarketplaceSettings);
             popUpForm.addEventListener('submit', handlePopUpSubmit);
             gatewayForm.addEventListener('submit', handleGatewaySubmit);
             generalSettingsForm.addEventListener('submit', saveGeneralSettings);
@@ -2267,9 +2586,11 @@
                 await loadSettings();
                 await loadDeliveryZones();
                 await loadRewardsSettings();
+                await loadMarketplaceSettings();
                 await loadSpyDetector();
                 loadCategories(); loadProducts(); loadOrders(); loadReturns();
-                loadReturnReasons(); loadCancelReasons(); loadCustomers(); loadOffers(); loadVouchers(); loadRewardEvents(); loadPopups(); loadGateways();
+                loadReturnReasons(); loadCancelReasons(); loadCustomers(); loadSellers(); loadOffers(); loadVouchers(); loadRewardEvents(); loadPopups(); loadGateways();
+                loadMarketplaceBadges(); loadCampaignEvents(); loadHomeAndUiBuilder(); loadProductQuestions();
             } finally { hideLoader(); }
         }
 
@@ -2428,11 +2749,129 @@
         }
         function loadPopups() { db.collection('popups').onSnapshot(snap => { adminPopups = snap.docs.map(d => ({id: d.id, ...d.data()})); populatePopUpsTable(); }); }
         function loadGateways() { db.collection('paymentGateways').onSnapshot(snap => { adminGateways = snap.docs.map(d => ({id: d.id, ...d.data()})); populateGatewaysTable(); }); }
+        function loadSellers() { db.collection('sellers').onSnapshot(snap => { adminSellers = snap.docs.map(d => ({id: d.id, ...d.data()})); populateSellersTable(); }); }
+
+        async function loadMarketplaceSettings() {
+            try {
+                const snap = await db.collection('settings').doc('marketplace').get();
+                if (snap.exists) adminMarketplaceSettings = { ...adminMarketplaceSettings, ...snap.data() };
+                const elEnabled = document.getElementById('mpSellersEnabled');
+                if (elEnabled) elEnabled.checked = adminMarketplaceSettings.sellersEnabled !== false;
+                const elAutoS = document.getElementById('mpAutoApproveSellers');
+                if (elAutoS) elAutoS.checked = Boolean(adminMarketplaceSettings.autoApproveSellers);
+                const elAutoP = document.getElementById('mpAutoApproveProducts');
+                if (elAutoP) elAutoP.checked = Boolean(adminMarketplaceSettings.autoApproveProducts);
+                const elComm = document.getElementById('mpCommissionPercent');
+                if (elComm) elComm.value = adminMarketplaceSettings.defaultCommissionPercent ?? 5;
+            } catch (e) { console.error(e); }
+        }
+
+        async function saveMarketplaceSettings(e) {
+            e.preventDefault();
+            showLoader();
+            try {
+                const payload = {
+                    sellersEnabled: document.getElementById('mpSellersEnabled').checked,
+                    autoApproveSellers: document.getElementById('mpAutoApproveSellers').checked,
+                    autoApproveProducts: document.getElementById('mpAutoApproveProducts').checked,
+                    defaultCommissionPercent: parseFloat(document.getElementById('mpCommissionPercent').value) || 0,
+                    updatedAt: new Date().toISOString()
+                };
+                await db.collection('settings').doc('marketplace').set(payload, { merge: true });
+                adminMarketplaceSettings = payload;
+                alert('Marketplace settings saved!');
+            } catch (err) { alert(err.message); } finally { hideLoader(); }
+        }
+
+        window.switchSellerTab = function(status, btn) {
+            currentSellerFilter = status;
+            document.querySelectorAll('#sellerStatusTabs .tab-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            populateSellersTable();
+        };
+
+        window.updateSellerStatus = async function(sellerId, nextStatus) {
+            let reason = '';
+            if (nextStatus === 'rejected' || nextStatus === 'suspended') {
+                reason = prompt(`Enter reason for setting seller status to ${nextStatus} (optional):`) || '';
+            }
+            showLoader();
+            try {
+                await db.collection('sellers').doc(sellerId).update({
+                    status: nextStatus,
+                    rejectionReason: reason,
+                    updatedAt: new Date().toISOString()
+                });
+            } catch (err) { alert(err.message); } finally { hideLoader(); }
+        };
+
+        function populateSellersTable() {
+            const tbody = document.getElementById('sellersTable');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            const search = (document.getElementById('sellerSearchInput')?.value || '').toLowerCase().trim();
+            const list = adminSellers.filter(s => {
+                if (currentSellerFilter !== 'all' && (s.status || 'pending') !== currentSellerFilter) return false;
+                if (search) {
+                    const hay = `${s.shopName||''} ${s.ownerName||''} ${s.email||''} ${s.phone||''} ${s.district||''}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
+                return true;
+            });
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;">No sellers found in this filter.</td></tr>`;
+                return;
+            }
+            list.forEach(s => {
+                const st = s.status || 'pending';
+                const stClass = st === 'approved' ? 'status-active' : (st === 'pending' ? 'status-pending' : 'status-cancelled');
+                const logoHtml = s.logoUrl ? `<img src="${s.logoUrl}" style="width:36px;height:36px;object-fit:contain;border:1px solid var(--border-color);">` : '';
+                const prodCount = adminProducts.filter(p => p.sellerId === s.id).length;
+                const actions = [];
+                if (st !== 'approved') actions.push(`<button class="btn-action btn-success" onclick="updateSellerStatus('${s.id}','approved')" title="Approve Seller"><i class="fas fa-check"></i> Approve</button>`);
+                if (st !== 'rejected') actions.push(`<button class="btn-action btn-delete" onclick="updateSellerStatus('${s.id}','rejected')" title="Reject Seller"><i class="fas fa-times"></i></button>`);
+                if (st === 'approved') actions.push(`<button class="btn-action btn-view" onclick="updateSellerStatus('${s.id}','suspended')" title="Suspend Seller"><i class="fas fa-ban"></i></button>`);
+
+                tbody.insertAdjacentHTML('beforeend', `<tr>
+                    <td><div style="display:flex;align-items:center;gap:8px;">${logoHtml}<div><strong>${s.shopName||'Shop'}</strong><br><small style="color:var(--gray-color);">${s.businessCategory||'General'} · ${prodCount} products</small></div></div></td>
+                    <td><strong>${s.ownerName||''}</strong><br><small>${s.email||''}<br>${s.phone||''}</small></td>
+                    <td>${s.district||''}, ${s.upazila||''}<br><small style="color:var(--gray-color);">${s.pickupAddress||''}</small></td>
+                    <td><strong>${s.payoutMethod||''}</strong><br><small>${s.payoutAccount||''}</small></td>
+                    <td><span class="status ${stClass}">${st.toUpperCase()}</span>${s.rejectionReason ? `<br><small style="color:var(--danger-color);">${s.rejectionReason}</small>` : ''}</td>
+                    <td><div class="action-buttons">${actions.join('')}</div></td>
+                </tr>`);
+            });
+        }
+
+        window.moderateVendorProduct = async function(prodId, nextApproval) {
+            let reason = '';
+            if (nextApproval === 'rejected') {
+                reason = prompt('Reason for rejecting this product submission:') || 'Does not meet marketplace guidelines';
+            }
+            showLoader();
+            try {
+                await db.collection('products').doc(prodId).update({
+                    approvalStatus: nextApproval,
+                    rejectionReason: nextApproval === 'approved' ? '' : reason,
+                    updatedAt: new Date().toISOString()
+                });
+            } catch (err) { alert(err.message); } finally { hideLoader(); }
+        };
 
         function populateProductsTable() {
             productsTable.innerHTML = '';
             const searchVal = (document.getElementById('productSearchById')?.value || '').toLowerCase().trim();
-            adminProducts.filter(p => !searchVal || (p.pid||'').toLowerCase().includes(searchVal) || (p.name||'').toLowerCase().includes(searchVal) || (p.department||'').toLowerCase().includes(searchVal)).forEach(p => {
+            const approvalFilter = document.getElementById('productApprovalFilter')?.value || 'all';
+            adminProducts.filter(p => {
+                const appState = p.approvalStatus || 'approved';
+                if (approvalFilter === 'pending' && appState !== 'pending') return false;
+                if (approvalFilter === 'approved' && appState !== 'approved') return false;
+                if (approvalFilter === 'rejected' && appState !== 'rejected') return false;
+                if (approvalFilter === 'vendor' && !p.sellerId) return false;
+                if (approvalFilter === 'official' && p.sellerId) return false;
+                if (!searchVal) return true;
+                return (p.pid||'').toLowerCase().includes(searchVal) || (p.name||'').toLowerCase().includes(searchVal) || (p.department||'').toLowerCase().includes(searchVal) || (p.sellerName||'').toLowerCase().includes(searchVal);
+            }).forEach(p => {
                 const imgData = (p.images && p.images.length) ? p.images[0] : '';
                 const imgUrl = typeof imgData === 'string' ? imgData : (imgData.url || '');
                 let imgHtml = imgUrl ? `<img src="${imgUrl}" style="width:38px; height:38px; object-fit:cover; border:1px solid var(--border-color);">` : '';
@@ -2442,7 +2881,15 @@
                 let toggleBtn = hasVar ? `<button class="btn-action btn-view" onclick="toggleVariants('${p.id}')"><i class="fas fa-chevron-down" id="icon-var-${p.id}"></i></button>` : '';
                 const deptTag = p.department ? `<br><small style="color:var(--gray-color);">Dept: ${p.department}</small>` : '';
                 const coinTag = Number(p.coinReward) > 0 ? `<br><small style="color:#d97706;">+${p.coinReward} Coins</small>` : '';
-                productsTable.insertAdjacentHTML('beforeend', `<tr><td><div style="display:flex;align-items:center;gap:8px;">${imgHtml}<strong>${p.pid||'N/A'}</strong></div></td><td>${p.name}${coinTag}</td><td>${p.category}${deptTag}</td><td>৳${p.price}</td><td>${p.stock||0}</td><td><span class="status ${statusClass}">${curStat}</span></td><td><div class="action-buttons">${toggleBtn}<button class="btn-action btn-edit" onclick="editProduct('${p.id}')"><i class="fas fa-edit"></i></button><button class="btn-action btn-delete" onclick="deleteProduct('${p.id}')"><i class="fas fa-trash"></i></button></div></td></tr>`);
+                const vendorTag = p.sellerId ? `<br><small style="color:var(--primary-color);"><i class="fas fa-store"></i> ${p.sellerName||'Vendor'}</small>` : '';
+                const appState = p.approvalStatus || 'approved';
+                const approvalBadge = p.sellerId
+                    ? `<br><span class="status ${appState==='approved'?'status-active':(appState==='pending'?'status-pending':'status-cancelled')}" style="margin-top:4px;">${appState.toUpperCase()}</span>`
+                    : '';
+                const approveBtns = p.sellerId
+                    ? `${appState !== 'approved' ? `<button class="btn-action btn-success" onclick="moderateVendorProduct('${p.id}','approved')" title="Approve Product"><i class="fas fa-check"></i></button>` : ''}${appState !== 'rejected' ? `<button class="btn-action btn-delete" onclick="moderateVendorProduct('${p.id}','rejected')" title="Reject Product"><i class="fas fa-ban"></i></button>` : ''}`
+                    : '';
+                productsTable.insertAdjacentHTML('beforeend', `<tr><td><div style="display:flex;align-items:center;gap:8px;">${imgHtml}<strong>${p.pid||'N/A'}</strong></div></td><td>${p.name}${vendorTag}${coinTag}</td><td>${p.category}${deptTag}</td><td>৳${p.price}</td><td>${p.stock||0}</td><td><span class="status ${statusClass}">${curStat}</span>${approvalBadge}</td><td><div class="action-buttons">${approveBtns}${toggleBtn}<button class="btn-action btn-edit" onclick="editProduct('${p.id}')"><i class="fas fa-edit"></i></button><button class="btn-action btn-delete" onclick="deleteProduct('${p.id}')"><i class="fas fa-trash"></i></button></div></td></tr>`);
             });
         }
 
@@ -2754,7 +3201,22 @@
                 hasOrderCancellation, orderCancelTimeValue: hasOrderCancellation ? document.getElementById('orderCancelTimeValue').value : null,
                 orderCancelTimeUnit: hasOrderCancellation ? document.getElementById('orderCancelTimeUnit').value : null,
                 deliveryMinDays: parseInt(document.getElementById('deliveryMinDays').value)||1,
-                deliveryMaxDays: parseInt(document.getElementById('deliveryMaxDays').value)||3
+                deliveryMaxDays: parseInt(document.getElementById('deliveryMaxDays').value)||3,
+                brand: document.getElementById('productBrand').value.trim(),
+                warranty: document.getElementById('productWarranty').value.trim(),
+                shippedFrom: document.getElementById('productShippedFrom').value.trim(),
+                rankingLabel: document.getElementById('productRankingLabel').value.trim(),
+                cardPromoText: document.getElementById('productCardPromoText').value.trim(),
+                coinsDiscountPct: parseFloat(document.getElementById('productCoinsDiscountPct').value) || 0,
+                highlights: document.getElementById('productHighlights').value.split('\n').map(s => s.trim()).filter(Boolean),
+                isMall: document.getElementById('productIsMall').checked,
+                isChoice: document.getElementById('productIsChoice').checked,
+                isFreeDelivery: document.getElementById('productIsFreeDelivery').checked,
+                hasVoucherMax: document.getElementById('productHasVoucherMax').checked,
+                isDigitalGood: document.getElementById('productIsDigitalGood').checked,
+                freeGiftEligible: document.getElementById('productFreeGiftEligible').checked,
+                freebieEligible: document.getElementById('productFreebieEligible').checked,
+                badgeIds: Array.from(document.querySelectorAll('.product-badge-checkbox:checked')).map(c => c.value)
             };
             try {
                 if (isEditingProduct && editingProductId) await db.collection('products').doc(editingProductId).update(payload);
@@ -2924,6 +3386,11 @@
             document.getElementById('vcTargetEmail').value = v.targetCustomerEmail || '';
             document.getElementById('vcStartAt').value = v.startAt || '';
             document.getElementById('vcEndAt').value = v.endAt || '';
+            document.getElementById('vcSubtitle').value = v.subtitle || '';
+            document.getElementById('vcBadgeText').value = v.badgeText || '';
+            document.getElementById('vcIssuerType').value = v.issuerType || 'platform';
+            document.getElementById('vcBankOrWallet').value = v.bankOrWallet || '';
+            document.getElementById('vcColorTheme').value = v.colorTheme || 'orange';
             document.getElementById('vcActive').checked = v.active !== false;
             toggleVoucherScopeFields();
             toggleVoucherEligibility();
@@ -2959,6 +3426,12 @@
                 targetCustomerEmail: elig === 'specific' ? document.getElementById('vcTargetEmail').value.trim() : '',
                 startAt: document.getElementById('vcStartAt').value || '',
                 endAt: document.getElementById('vcEndAt').value || '',
+                subtitle: document.getElementById('vcSubtitle').value.trim(),
+                badgeText: document.getElementById('vcBadgeText').value.trim(),
+                issuerType: document.getElementById('vcIssuerType').value || 'platform',
+                bankOrWallet: document.getElementById('vcBankOrWallet').value.trim(),
+                colorTheme: document.getElementById('vcColorTheme').value || 'orange',
+                totalLimit: document.getElementById('vcUsageLimit').value ? parseInt(document.getElementById('vcUsageLimit').value) : null,
                 active: document.getElementById('vcActive').checked,
             };
             try {
@@ -3143,6 +3616,21 @@
             document.getElementById('sizeColorContainer').innerHTML = '';
             document.getElementById('sizeColorToggle').checked = Boolean(p.variants?.length); toggleSizeColor();
             (p.variants||[]).forEach(v => addSizeColorField(v.color, v.originalPrice||v.price, v.price, v.stock||0, v.image||'', v.sizes||[]));
+            document.getElementById('productBrand').value = p.brand || '';
+            document.getElementById('productWarranty').value = p.warranty || '';
+            document.getElementById('productShippedFrom').value = p.shippedFrom || '';
+            document.getElementById('productRankingLabel').value = p.rankingLabel || '';
+            document.getElementById('productCardPromoText').value = p.cardPromoText || '';
+            document.getElementById('productCoinsDiscountPct').value = p.coinsDiscountPct ?? '';
+            document.getElementById('productHighlights').value = Array.isArray(p.highlights) ? p.highlights.join('\n') : '';
+            document.getElementById('productIsMall').checked = !!p.isMall;
+            document.getElementById('productIsChoice').checked = !!p.isChoice;
+            document.getElementById('productIsFreeDelivery').checked = !!p.isFreeDelivery;
+            document.getElementById('productHasVoucherMax').checked = !!p.hasVoucherMax;
+            document.getElementById('productIsDigitalGood').checked = !!p.isDigitalGood;
+            document.getElementById('productFreeGiftEligible').checked = !!p.freeGiftEligible;
+            document.getElementById('productFreebieEligible').checked = !!p.freebieEligible;
+            renderProductBadgeCheckboxes(p.badgeIds || []);
             renderProductGateways(p.allowedGateways || null);
             isEditingProduct = true; editingProductId = id; document.getElementById('modalTitle').textContent = 'Modify Product Details'; openModal('productModal');
         };
@@ -3340,6 +3828,313 @@
                 else alert('Upload Failed');
             } catch(err) { alert(err.message); } finally { hiddenFileInput.value=''; hideLoader(); }
         });
+
+        // ===== MARKETPLACE BUILDER (Badges, Campaign Events, Home Layout/UI, Q&A) =====
+        let adminBadges = [];
+        let adminCampaignEvents = [];
+        let adminQuestions = [];
+
+        function escMp(v) {
+            return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        }
+        function safeJsonParse(str, fallback) {
+            const t = (str || '').trim();
+            if (!t) return fallback;
+            try { return JSON.parse(t); } catch { return fallback; }
+        }
+
+        // Badges CRUD
+        function loadMarketplaceBadges() {
+            db.collection('marketplaceBadges').onSnapshot(snap => {
+                adminBadges = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderBadgesTable();
+            }, err => console.error('Badges load error:', err));
+        }
+        function renderProductBadgeCheckboxes(selected) {
+            const wrap = document.getElementById('productBadgesContainer');
+            if (!wrap) return;
+            const sel = new Set(selected || []);
+            if (!adminBadges.length) {
+                wrap.innerHTML = '<span style="font-size:12px;color:var(--gray-color);">No badges created yet. Add one in Badges Manager.</span>';
+                return;
+            }
+            wrap.innerHTML = adminBadges.map(b => `
+                <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;">
+                    <input type="checkbox" class="product-badge-checkbox" value="${escMp(b.id)}" ${sel.has(b.id)?'checked':''}> ${escMp(b.name || b.text || b.id)}
+                </label>
+            `).join('');
+        }
+        function renderBadgesTable() {
+            const tb = document.getElementById('badgesTableBody');
+            if (!tb) return;
+            if (!adminBadges.length) { tb.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:18px;">No badges yet.</td></tr>'; return; }
+            tb.innerHTML = adminBadges.map(b => {
+                let preview = '';
+                if (b.renderType === 'image' || b.renderType === 'gif') {
+                    preview = b.mediaUrl ? `<img src="${escMp(b.mediaUrl)}" style="height:${Number(b.heightPx||16)}px;vertical-align:middle;">` : '-';
+                } else if (b.renderType === 'svg') {
+                    preview = b.mediaUrl ? `<img src="${escMp(b.mediaUrl)}" style="height:${Number(b.heightPx||16)}px;">` : '<span style="font-size:11px;">[SVG]</span>';
+                } else {
+                    preview = `<span style="background:${escMp(b.bgColor||'#f85606')};color:${escMp(b.textColor||'#fff')};padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;">${escMp(b.text||b.name)}</span>`;
+                }
+                return `<tr>
+                    <td>${preview}</td>
+                    <td><strong>${escMp(b.name)}</strong></td>
+                    <td>${escMp(b.renderType||'text')}</td>
+                    <td>${escMp(b.placement||'title_prefix')}</td>
+                    <td><span class="status ${b.active!==false?'status-active':'status-inactive'}">${b.active!==false?'Active':'Off'}</span></td>
+                    <td><div class="action-buttons"><button class="btn-action btn-edit" onclick="editBadge('${escMp(b.id)}')"><i class="fas fa-edit"></i></button><button class="btn-action btn-delete" onclick="deleteBadge('${escMp(b.id)}')"><i class="fas fa-trash"></i></button></div></td>
+                </tr>`;
+            }).join('');
+        }
+        window.openBadgeModal = function(b = null) {
+            document.getElementById('badgeModalTitle').textContent = b ? 'Edit Badge' : 'Add Marketplace Badge';
+            document.getElementById('editBadgeId').value = b?.id || '';
+            document.getElementById('bgName').value = b?.name || '';
+            document.getElementById('bgRenderType').value = b?.renderType || 'text';
+            document.getElementById('bgPlacement').value = b?.placement || 'title_prefix';
+            document.getElementById('bgHeightPx').value = b?.heightPx || 15;
+            document.getElementById('bgText').value = b?.text || '';
+            document.getElementById('bgColor').value = /^#[0-9a-f]{6}$/i.test(b?.bgColor||'') ? b.bgColor : '#f85606';
+            document.getElementById('bgTextColor').value = /^#[0-9a-f]{6}$/i.test(b?.textColor||'') ? b.textColor : '#ffffff';
+            document.getElementById('bgMediaUrl').value = b?.mediaUrl || '';
+            document.getElementById('bgSvgCode').value = b?.svgCode || '';
+            document.getElementById('bgActive').checked = b ? b.active !== false : true;
+            openModal('badgeModal');
+        };
+        window.editBadge = id => { const b = adminBadges.find(x => x.id === id); if (b) openBadgeModal(b); };
+        window.deleteBadge = async id => { if (confirm('Delete badge?')) await db.collection('marketplaceBadges').doc(id).delete(); };
+        window.saveBadge = async function() {
+            const id = document.getElementById('editBadgeId').value;
+            const payload = {
+                name: document.getElementById('bgName').value.trim(),
+                renderType: document.getElementById('bgRenderType').value,
+                placement: document.getElementById('bgPlacement').value,
+                heightPx: parseInt(document.getElementById('bgHeightPx').value) || 15,
+                text: document.getElementById('bgText').value.trim(),
+                bgColor: document.getElementById('bgColor').value,
+                textColor: document.getElementById('bgTextColor').value,
+                mediaUrl: document.getElementById('bgMediaUrl').value.trim(),
+                svgCode: document.getElementById('bgSvgCode').value.trim(),
+                active: document.getElementById('bgActive').checked,
+                updatedAt: new Date().toISOString()
+            };
+            showLoader();
+            try {
+                if (id) await db.collection('marketplaceBadges').doc(id).update(payload);
+                else await db.collection('marketplaceBadges').add(payload);
+                closeModal('badgeModal');
+            } catch (e) { alert(e.message); } finally { hideLoader(); }
+        };
+
+        // Campaign Events CRUD
+        function loadCampaignEvents() {
+            db.collection('campaignEvents').onSnapshot(snap => {
+                adminCampaignEvents = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (a.order||0)-(b.order||0));
+                renderCampaignEventsTable();
+            }, err => console.error('Campaign events error:', err));
+        }
+        function renderCampaignEventsTable() {
+            const tb = document.getElementById('campaignEventsTableBody');
+            if (!tb) return;
+            if (!adminCampaignEvents.length) { tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:18px;">No campaign events yet.</td></tr>'; return; }
+            tb.innerHTML = adminCampaignEvents.map(ev => `<tr>
+                <td><strong>${escMp(ev.title)}</strong></td>
+                <td><code>${escMp(ev.slug)}</code></td>
+                <td>${escMp(ev.pageType||'custom')}</td>
+                <td><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${escMp(ev.headerBg||'#f85606')};vertical-align:middle;margin-right:4px;"></span>${escMp(ev.headerBg||'')}</td>
+                <td>${Number(ev.order||0)}</td>
+                <td><span class="status ${ev.active!==false?'status-active':'status-inactive'}">${ev.active!==false?'Active':'Off'}</span></td>
+                <td><div class="action-buttons"><button class="btn-action btn-edit" onclick="editCampaignEvent('${escMp(ev.id)}')"><i class="fas fa-edit"></i></button><button class="btn-action btn-delete" onclick="deleteCampaignEvent('${escMp(ev.id)}')"><i class="fas fa-trash"></i></button></div></td>
+            </tr>`).join('');
+        }
+        window.openCampaignEventModal = function(ev = null) {
+            document.getElementById('campaignEventModalTitle').textContent = ev ? 'Edit Campaign Event' : 'Add Campaign Event Page';
+            document.getElementById('editCampaignEventId').value = ev?.id || '';
+            document.getElementById('ceTitle').value = ev?.title || '';
+            document.getElementById('ceSlug').value = ev?.slug || '';
+            document.getElementById('cePageType').value = ev?.pageType || 'custom';
+            document.getElementById('ceSubtitle').value = ev?.subtitle || '';
+            document.getElementById('cePromoStrip').value = ev?.promoStripText || '';
+            document.getElementById('ceOrder').value = ev?.order ?? 1;
+            document.getElementById('ceHeaderBg').value = /^#[0-9a-f]{6}$/i.test(ev?.headerBg||'') ? ev.headerBg : '#f85606';
+            document.getElementById('ceAccentColor').value = /^#[0-9a-f]{6}$/i.test(ev?.accentColor||'') ? ev.accentColor : '#ff6b2b';
+            document.getElementById('ceThemeBg').value = /^#[0-9a-f]{6}$/i.test(ev?.themeBg||'') ? ev.themeBg : '#fff5f0';
+            document.getElementById('ceCardStyle').value = ev?.cardStyle || 'default';
+            document.getElementById('ceCategoryFilter').value = ev?.categoryFilter || '';
+            document.getElementById('ceCountdownEnd').value = ev?.countdownEndAt ? ev.countdownEndAt.slice(0,16) : '';
+            document.getElementById('ceHeroBanner').value = ev?.heroBannerUrl || '';
+            document.getElementById('ceMidBanner').value = ev?.midBannerUrl || '';
+            document.getElementById('ceFloatUrl').value = ev?.floatingWidgetUrl || '';
+            document.getElementById('ceFloatLink').value = ev?.floatingWidgetLink || '';
+            document.getElementById('ceEmbeddedJson').value = ev?.embeddedBlocks ? JSON.stringify(ev.embeddedBlocks, null, 2) : '[]';
+            document.getElementById('ceShowVouchers').checked = ev ? ev.showVouchers !== false : true;
+            document.getElementById('ceActive').checked = ev ? ev.active !== false : true;
+            openModal('campaignEventModal');
+        };
+        window.editCampaignEvent = id => { const ev = adminCampaignEvents.find(x => x.id === id); if (ev) openCampaignEventModal(ev); };
+        window.deleteCampaignEvent = async id => { if (confirm('Delete campaign event?')) await db.collection('campaignEvents').doc(id).delete(); };
+        window.saveCampaignEvent = async function() {
+            const id = document.getElementById('editCampaignEventId').value;
+            const rawEmbed = document.getElementById('ceEmbeddedJson').value.trim();
+            let embeddedBlocks = [];
+            if (rawEmbed) {
+                try { embeddedBlocks = JSON.parse(rawEmbed); }
+                catch { return alert('Embedded Offer Blocks JSON is invalid.'); }
+            }
+            const payload = {
+                title: document.getElementById('ceTitle').value.trim(),
+                slug: document.getElementById('ceSlug').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g,'-'),
+                pageType: document.getElementById('cePageType').value,
+                subtitle: document.getElementById('ceSubtitle').value.trim(),
+                promoStripText: document.getElementById('cePromoStrip').value.trim(),
+                order: parseInt(document.getElementById('ceOrder').value) || 0,
+                headerBg: document.getElementById('ceHeaderBg').value,
+                accentColor: document.getElementById('ceAccentColor').value,
+                themeBg: document.getElementById('ceThemeBg').value,
+                cardStyle: document.getElementById('ceCardStyle').value,
+                categoryFilter: document.getElementById('ceCategoryFilter').value.trim(),
+                countdownEndAt: document.getElementById('ceCountdownEnd').value || '',
+                heroBannerUrl: document.getElementById('ceHeroBanner').value.trim(),
+                midBannerUrl: document.getElementById('ceMidBanner').value.trim(),
+                floatingWidgetUrl: document.getElementById('ceFloatUrl').value.trim(),
+                floatingWidgetLink: document.getElementById('ceFloatLink').value.trim(),
+                embeddedBlocks,
+                showVouchers: document.getElementById('ceShowVouchers').checked,
+                active: document.getElementById('ceActive').checked,
+                updatedAt: new Date().toISOString()
+            };
+            showLoader();
+            try {
+                if (id) await db.collection('campaignEvents').doc(id).update(payload);
+                else await db.collection('campaignEvents').add(payload);
+                closeModal('campaignEventModal');
+            } catch (e) { alert(e.message); } finally { hideLoader(); }
+        };
+
+        // Home Layout & Marketplace UI Builder
+        async function loadHomeAndUiBuilder() {
+            try {
+                const [hSnap, uSnap] = await Promise.all([
+                    db.collection('settings').doc('homeLayout').get(),
+                    db.collection('settings').doc('marketplaceUi').get()
+                ]);
+                const h = hSnap.exists ? hSnap.data() : {};
+                const u = uSnap.exists ? uSnap.data() : {};
+                const sp = h.splash || {};
+                document.getElementById('hbSplashEnabled').checked = !!sp.enabled;
+                document.getElementById('hbSplashFreq').value = sp.frequency || 'session';
+                document.getElementById('hbSplashType').value = sp.mediaType || 'image';
+                document.getElementById('hbSplashCountdown').value = sp.countdownSeconds ?? 5;
+                document.getElementById('hbSplashTitle').value = sp.title || '';
+                document.getElementById('hbSplashLink').value = sp.link || '';
+                document.getElementById('hbSplashUrl').value = sp.mediaUrl || '';
+                document.getElementById('hbSplashSvg').value = sp.svgCode || '';
+                document.getElementById('hbMidBannerUrl').value = h.midBannerUrl || '';
+                document.getElementById('hbMidBannerLink').value = h.midBannerLink || '';
+                document.getElementById('hbDigitalTileUrl').value = h.rightPromoTileUrl || '';
+                document.getElementById('hbDigitalTileLink').value = h.rightPromoTileLink || '';
+                document.getElementById('hbFloatUrl').value = h.floatingPromoUrl || '';
+                document.getElementById('hbFloatLink').value = h.floatingPromoLink || '';
+                document.getElementById('hbShowCoinsCard').checked = h.showCoinsCard !== false;
+                document.getElementById('hbShortcutsJson').value = JSON.stringify(h.shortcuts || [], null, 2);
+                document.getElementById('hbTrustBarJson').value = JSON.stringify(h.trustBar || [], null, 2);
+                document.getElementById('hbFeedTabsJson').value = JSON.stringify(h.feedTabs || [], null, 2);
+                document.getElementById('hbGridPostersJson').value = JSON.stringify(h.gridPosterCards || [], null, 2);
+
+                document.getElementById('uiChoiceFreeShip').value = u.choiceFreeShippingMinItems ?? 3;
+                document.getElementById('uiChoiceFreeGift').value = u.choiceFreeGiftMinItems ?? 5;
+                document.getElementById('uiLegalVersion').value = u.legalVersionText || '';
+                document.getElementById('uiDbid').value = u.dbidNumber || '';
+                document.getElementById('uiMobileNav').checked = u.mobileBottomNavEnabled !== false;
+                document.getElementById('uiSearchDiscovery').value = Array.isArray(u.searchDiscoveryKeywords) ? u.searchDiscoveryKeywords.join(', ') : '';
+            } catch (e) { console.error('Builder load error:', e); }
+        }
+        window.saveHomeAndUiBuilder = async function() {
+            const shortcuts = safeJsonParse(document.getElementById('hbShortcutsJson').value, null);
+            const trustBar = safeJsonParse(document.getElementById('hbTrustBarJson').value, null);
+            const feedTabs = safeJsonParse(document.getElementById('hbFeedTabsJson').value, null);
+            const gridPosterCards = safeJsonParse(document.getElementById('hbGridPostersJson').value, null);
+            if (shortcuts === null || trustBar === null || feedTabs === null || gridPosterCards === null) {
+                return alert('One of the JSON builder fields contains invalid JSON. Please check syntax.');
+            }
+            const homePayload = {
+                splash: {
+                    enabled: document.getElementById('hbSplashEnabled').checked,
+                    frequency: document.getElementById('hbSplashFreq').value,
+                    mediaType: document.getElementById('hbSplashType').value,
+                    countdownSeconds: parseInt(document.getElementById('hbSplashCountdown').value) || 0,
+                    title: document.getElementById('hbSplashTitle').value.trim(),
+                    link: document.getElementById('hbSplashLink').value.trim(),
+                    mediaUrl: document.getElementById('hbSplashUrl').value.trim(),
+                    svgCode: document.getElementById('hbSplashSvg').value.trim()
+                },
+                midBannerUrl: document.getElementById('hbMidBannerUrl').value.trim(),
+                midBannerLink: document.getElementById('hbMidBannerLink').value.trim(),
+                rightPromoTileUrl: document.getElementById('hbDigitalTileUrl').value.trim(),
+                rightPromoTileLink: document.getElementById('hbDigitalTileLink').value.trim(),
+                floatingPromoUrl: document.getElementById('hbFloatUrl').value.trim(),
+                floatingPromoLink: document.getElementById('hbFloatLink').value.trim(),
+                showCoinsCard: document.getElementById('hbShowCoinsCard').checked,
+                shortcuts, trustBar, feedTabs, gridPosterCards,
+                updatedAt: new Date().toISOString()
+            };
+            const uiPayload = {
+                choiceFreeShippingMinItems: parseInt(document.getElementById('uiChoiceFreeShip').value) || 3,
+                choiceFreeGiftMinItems: parseInt(document.getElementById('uiChoiceFreeGift').value) || 5,
+                legalVersionText: document.getElementById('uiLegalVersion').value.trim(),
+                dbidNumber: document.getElementById('uiDbid').value.trim(),
+                mobileBottomNavEnabled: document.getElementById('uiMobileNav').checked,
+                searchDiscoveryKeywords: document.getElementById('uiSearchDiscovery').value.split(',').map(s => s.trim()).filter(Boolean),
+                updatedAt: new Date().toISOString()
+            };
+            showLoader();
+            try {
+                await Promise.all([
+                    db.collection('settings').doc('homeLayout').set(homePayload, { merge: true }),
+                    db.collection('settings').doc('marketplaceUi').set(uiPayload, { merge: true })
+                ]);
+                alert('Home Layout & Marketplace UI settings saved!');
+            } catch (e) { alert(e.message); } finally { hideLoader(); }
+        };
+
+        // Q&A Moderation
+        async function loadProductQuestions() {
+            const wrap = document.getElementById('qaModerationList');
+            if (!wrap) return;
+            try {
+                const snap = await db.collection('productQuestions').limit(100).get();
+                adminQuestions = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+                if (!adminQuestions.length) { wrap.innerHTML = '<p style="text-align:center;color:var(--gray-color);padding:20px;">No customer questions yet.</p>'; return; }
+                wrap.innerHTML = adminQuestions.map(q => `
+                    <div style="border:1px solid var(--border-color);padding:12px;margin-bottom:10px;background:var(--light-gray);">
+                        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                            <span style="font-size:12px;"><strong>${escMp(q.userName||'Customer')}</strong> · Product: <code>${escMp(q.productId||'')}</code></span>
+                            <button class="btn-action btn-delete" onclick="deleteQuestion('${escMp(q.id)}')"><i class="fas fa-trash"></i></button>
+                        </div>
+                        <div style="font-weight:700;margin-bottom:6px;">Q: ${escMp(q.question||'')}</div>
+                        <div style="display:flex;gap:8px;">
+                            <input type="text" id="admin-qa-${escMp(q.id)}" class="form-control" value="${escMp(q.answer||'')}" placeholder="Write official answer...">
+                            <button type="button" class="btn btn-primary" style="width:auto;margin:0;" onclick="answerQuestion('${escMp(q.id)}')">Save Answer</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+        window.answerQuestion = async function(qid) {
+            const ans = document.getElementById('admin-qa-' + qid)?.value.trim();
+            if (!ans) return alert('Enter an answer.');
+            showLoader();
+            try {
+                await db.collection('productQuestions').doc(qid).update({ answer: ans, answeredBy: 'Admin', answeredAt: new Date().toISOString() });
+                alert('Answer saved!');
+            } catch (e) { alert(e.message); } finally { hideLoader(); }
+        };
+        window.deleteQuestion = async function(qid) {
+            if (!confirm('Delete this question?')) return;
+            await db.collection('productQuestions').doc(qid).delete();
+            loadProductQuestions();
+        };
     </script>
 </body>
 </html>
